@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="book-title" content="Wetwear Deep Dive">
+<title>Nashville Banned the Turbines. Tennessee Hasn&#x27;t. — Wetwear Deep Dive</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0a0a0a;
+    color: #e8e8e8;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.06rem;
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  a { color: #c9a84c; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 40px;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #1e1e1e;
+  }
+  .nav-brand {
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #c9a84c;
+  }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links a {
+    font-family: 'Courier New', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #888;
+    padding: 5px 14px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .nav-links a:hover { color: #c9a84c; border-color: #c9a84c44; text-decoration: none; }
+
+  .masthead-strip {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 28px 0;
+    text-align: center;
+  }
+  .masthead-strip .name {
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.08em;
+    color: #f4f0e6;
+  }
+  .masthead-strip hr {
+    border: none;
+    border-top: 3px double #c9a84c;
+    margin: 12px 0 0;
+  }
+
+  .page { max-width: 680px; margin: 0 auto; padding: 36px 28px 100px; }
+
+  .headline {
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    font-weight: 700;
+    color: #f0f0f0;
+    line-height: 1.15;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .deck {
+    font-style: italic;
+    font-size: 1.1rem;
+    color: #999;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+  .byline {
+    font-family: 'Courier New', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #888;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .header-img { width: 100%; display: block; margin: 0 0 1.8rem; border: 1px solid #1e1e1e; }
+
+  hr.divider { border: none; border-top: 1px solid #1e1e1e; margin: 32px 0; }
+
+  .section-label {
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #c9a84c;
+    border-top: 1px solid #1e1e1e;
+    padding-top: 1.8rem;
+    margin: 2.4rem 0 1.1rem;
+  }
+  .section-label:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+  .article-body p { margin: 0 0 1.2rem; text-align: justify; hyphens: auto; }
+  .article-body p.drop-cap { text-indent: 0; }
+  .article-body p.drop-cap::first-letter {
+    font-family: Georgia, serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    float: left;
+    line-height: 0.8;
+    margin-right: 0.08em;
+    margin-top: 0.1em;
+    color: #c9a84c;
+  }
+
+  .sources-list {
+    list-style: none;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    line-height: 2.1;
+    color: #888;
+  }
+  .sources-list a { color: #a89358; }
+
+  .closing {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #1a1a1a;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: #888;
+    text-align: center;
+  }
+  .author {
+    font-family: 'Courier New', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-align: center;
+    margin-top: 0.6rem;
+    text-transform: uppercase;
+  }
+
+  footer {
+    border-top: 1px solid #1a1a1a;
+    padding: 28px 24px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: #333;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+  <nav>
+    <span class="nav-brand"><a href="https://sandybpatterson.github.io/bookshelf.html" style="color:#c9a84c;">&larr; Bookshelf</a></span>
+    <div class="nav-links">
+      <a href="https://sandybpatterson.github.io/ai-news/wetwear/podcast.html">Podcast</a>
+      <a href="https://sandybpatterson.github.io/ai-tools-directory/">AI Tools</a>
+      <a href="https://sandybpatterson.github.io/ai-news/">&larr; Sandy's Blog</a>
+    </div>
+  </nav>
+
+  <div class="masthead-strip">
+    <div class="name">Wetwear Deep Dive</div>
+    <hr>
+  </div>
+
+  <article class="page">
+
+    <h1 class="headline">Nashville Banned the Turbines. Tennessee Hasn&#x27;t.</h1>
+    <p class="deck">Fayette County is being asked to host a gas-powered data center campus. Nashville already wrote the rule Tennessee needs.</p>
+    <p class="byline">Sandy B. Patterson &middot; December 2, 2026</p>
+
+    <img class="header-img" src="images/deep-dive-nashville-banned-the-turbines-header.jpg" alt="Gas turbines and exhaust stacks beside a data center building, with smog drifting over farmland at dusk" />
+
+    <hr class="divider">
+
+    <div class="article-body">
+
+      <p class="drop-cap">Nashville has already answered the gas turbine question. Tennessee has not. That gap is now sitting in Fayette County, where Big Watt Digital wants to build the Fayette Technology Campus on about 1,085 acres near Piperton. The company plans data centers, a commercial district, and dedicated on-site power generation. It says the campus will not add data center load to the public grid. It also says cooling will be closed loop, with private wells and storage tanks for initial charging, domestic use, and irrigation.</p>
+
+      <p>Those promises sound cleaner than the Memphis fight. They still leave the central numbers blank. Big Watt has not published the campus capacity in megawatts. It has not published the turbine count. It has not published water volumes, expected emissions, noise at the nearest homes, project cost, construction timeline, or a customer. The jobs claim is also a projection: 100 to 200 permanent jobs, and up to 20,000 total jobs over the phased buildout when direct, indirect, and induced jobs are counted together.</p>
+
+      <p>The approval path is just as important as the engineering. Fayette County Mayor Skip Taylor says a moratorium is in place in unincorporated areas. He also says Piperton would need to annex the land for the project to proceed. That means a rural county fight can turn on a town boundary decision. Nearby residents who cannot vote in Piperton still live with the noise, traffic, wells, and land-use change.</p>
+
+      <p>Tennessee law helped create this opening. HB 1847 and SB 2128 were sold as ratepayer protection. The law makes large data centers pay for grid infrastructure tied to their demand. It also authorizes independent power producers to sell electricity to data centers. It bars utilities from prohibiting a data center from generating electricity or buying from an independent producer. Critics warned that the bill left independent gas-fired power plants neither prohibited nor regulated by that statute.</p>
+
+      <p>That is the loophole. A company can avoid the grid fight by building its own gas plant. The public then gets a different fight over air permits, water, noise, and local zoning. Federal law still matters. The Environmental Protection Agency said in January 2026 that temporary methane gas turbines require construction permits and air permits. That closed the claim that big turbines can dodge permitting by being called temporary or nonroad engines. It did not ban routine gas generation for data centers.</p>
+
+      <p>Nashville went further. Metro zoning now bars on-site fossil generation as a primary, parallel, or routine power source for data centers. Generators are limited to testing, commissioning, and defined emergencies. Solar, wind, geothermal, and waste heat recovery are treated differently. That rule does not solve every data center problem. It does draw a clear line: backup power is backup power, not a private power plant by another name.</p>
+
+      <p>Tennessee needs that line statewide. Without it, every county becomes its own experiment. Nashville can protect Davidson County. Fayette County residents get a forum, a moratorium, and an annexation question. Memphis gets lawsuits after turbines are already running. That patchwork rewards speed and secrecy. It punishes the people who live closest to the site.</p>
+
+      <p>The Dec. 3 forum in Piperton should therefore ask for more than a presentation. Big Watt should publish the megawatts, turbine count, emissions, water draw, noise limits, tax requests, and written commitments. Piperton and Fayette County should publish the annexation and zoning timeline. State lawmakers should say whether Nashville&#x27;s rule stops at the county line. If gas turbines are not acceptable as routine data center power in Nashville, Tennessee should explain why they are acceptable in Fayette County.</p>
+
+      <p>Rep. Justin Jones filed HB 24, the Protect Agriculture Over AI Act, on Nov. 30. It would ban data center development on Tennessee farmland. It does not yet have a Senate companion. The bill speaks to land loss, but it does not by itself settle routine gas generation on non-farmland.</p>
+
+      <p>Rep. Aftyn Behn has proposed 2027 legislation to freeze new data center tax exemptions for three years and require public reporting on costs, recipients, and compliance. Sen. Heidi Campbell has a draft Power to the People Act aimed at giving local communities the final say. Those are useful pressure points. Neither is a statewide ban on routine fossil generation for data centers.</p>
+
+      <p>The good news is narrow but real. Nashville proved a Tennessee government can write the rule in plain language. The next step is making it state law.</p>
+
+      <p class="section-label">Sources</p>
+
+      <ul class="sources-list">
+        <li><a href="https://thememphianprod.azurewebsites.net/subscriber/section/businesstransportationlogistics/article/68756/big-watt-digital-proposes-1085-acre-technology">Daily Memphian, Big Watt Digital proposes 1,085-acre technology campus in Fayette County</a></li>
+        <li><a href="https://fayettetechnologycampus.com/">Fayette Technology Campus project website</a></li>
+        <li><a href="https://capitol.tn.gov/Bills/114/Fiscal/FM2717.pdf">HB 1847 / SB 2128 fiscal memorandum</a></li>
+        <li><a href="https://static1.squarespace.com/static/647d498cd1b50662473c36d9/t/6aa01e69fc4b594bb9526350/1788878441219/Tennessee+Data+Center+Policy+101+%281%29.pdf">Tennessee Data Center Policy 101</a></li>
+        <li><a href="https://naacp.org/articles/naacp-responds-epa-confirmation-large-methane-gas-turbines-require-permits">NAACP and Southern Environmental Law Center statement on EPA turbine permits</a></li>
+        <li><a href="https://www.relayenergy.us/tracker/rules/tn-nashville-bl2026-1391/">Nashville on-site gas generation zoning tracker</a></li>
+        <li><a href="https://www.wvlt.tv/2026/12/01/tennessee-lawmaker-proposes-ban-data-centers-farmland/">WVLT, Rep. Justin Jones proposes data center ban on Tennessee farmland</a></li>
+        <li><a href="https://www.usatoday.com/story/news/nation/2026/11/29/data-centers-tax-breaks-backlash/92926204007/">USA Today, data centers get big tax breaks and communities question the cost</a></li>
+      </ul>
+    </div>
+
+    <div class="closing"><em>Wetwear Deep Dive</em></div>
+    <div class="author">Sandy B. Patterson</div>
+
+  </article>
+
+  <footer>&copy; Sandy B. Patterson</footer>
+
+  <script src="../../reader.js"></script>
+
+</body>
+</html>
