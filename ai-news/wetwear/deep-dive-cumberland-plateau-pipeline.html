@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="book-title" content="Wetwear Deep Dive">
+<title>The Pipeline That Would Cross the Plateau: Wetwear Deep Dive</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0a0a0a;
+    color: #e8e8e8;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.06rem;
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  a { color: #c9a84c; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 40px;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #1e1e1e;
+  }
+  .nav-brand {
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #c9a84c;
+  }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links a {
+    font-family: 'Courier New', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #888;
+    padding: 5px 14px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .nav-links a:hover { color: #c9a84c; border-color: #c9a84c44; text-decoration: none; }
+
+  .masthead-strip {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 28px 0;
+    text-align: center;
+  }
+  .masthead-strip .name {
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.08em;
+    color: #f4f0e6;
+  }
+  .masthead-strip hr {
+    border: none;
+    border-top: 3px double #c9a84c;
+    margin: 12px 0 0;
+  }
+
+  .page { max-width: 680px; margin: 0 auto; padding: 36px 28px 100px; }
+
+  .headline {
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    font-weight: 700;
+    color: #f0f0f0;
+    line-height: 1.15;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .deck {
+    font-style: italic;
+    font-size: 1.1rem;
+    color: #999;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+  .byline {
+    font-family: 'Courier New', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #888;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  hr.divider { border: none; border-top: 1px solid #1e1e1e; margin: 32px 0; }
+
+  .section-label {
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #c9a84c;
+    border-top: 1px solid #1e1e1e;
+    padding-top: 1.8rem;
+    margin: 2.4rem 0 1.1rem;
+  }
+  .section-label:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+  .article-body p { margin: 0 0 1.2rem; text-align: justify; hyphens: auto; }
+  .article-body p.drop-cap { text-indent: 0; }
+  .article-body p.drop-cap::first-letter {
+    font-family: Georgia, serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    float: left;
+    line-height: 0.8;
+    margin-right: 0.08em;
+    margin-top: 0.1em;
+    color: #c9a84c;
+  }
+
+  .sources-list {
+    list-style: none;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    line-height: 2.1;
+    color: #888;
+  }
+  .sources-list a { color: #a89358; }
+
+  .closing {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #1a1a1a;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: #888;
+    text-align: center;
+  }
+  .author {
+    font-family: 'Courier New', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-align: center;
+    margin-top: 0.6rem;
+    text-transform: uppercase;
+  }
+
+  footer {
+    border-top: 1px solid #1a1a1a;
+    padding: 28px 24px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: #333;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+  <nav>
+    <span class="nav-brand"><a href="https://sandybpatterson.github.io/bookshelf.html" style="color:#c9a84c;">&larr; Bookshelf</a></span>
+    <div class="nav-links">
+      <a href="https://sandybpatterson.github.io/ai-news/wetwear/podcast.html">Podcast</a>
+      <a href="https://sandybpatterson.github.io/ai-tools-directory/">AI Tools</a>
+      <a href="https://sandybpatterson.github.io/ai-news/">&larr; Sandy's Blog</a>
+    </div>
+  </nav>
+
+  <div class="masthead-strip">
+    <div class="name">Wetwear Deep Dive</div>
+    <hr>
+  </div>
+
+  <article class="page">
+
+    <h1 class="headline">The Pipeline That Would Cross the Plateau</h1>
+    <p class="deck">Kinder Morgan calls the Southeast Connector a reliability project. Sewanee sees a 48-inch gas line through its school, forest, and drinking water watershed.</p>
+    <p class="byline">Sandy B. Patterson &middot; December 7, 2026</p>
+
+    <hr class="divider">
+
+    <div class="article-body">
+
+      <p class="section-label">A Letter, Then a Line on a Map</p>
+
+      <p class="drop-cap">The fight over the Southeast Connector reached Sewanee as a line on a preliminary map. That line climbs the Cumberland Plateau, crosses the campus of St. Andrew's-Sewanee School, and passes through the eastern edge of the University of the South's Domain. It also runs between the two lakes that supply Sewanee's drinking water. By December 1, University Vice-Chancellor Rob Pearigen had written to federal officials and the Franklin County Commission. His letter asked for reconsideration of the project or a route that does not put the mountain at risk for so little local gain.</p>
+
+      <p>The University has not treated this as a routine land dispute. Its strategic planning committee unanimously recommended formal opposition. The college faculty backed that position unanimously. St. Andrew's-Sewanee School then opposed the route across its campus. Sewanee's water utility raised its own objection. Representative-elect Victoria Broderick is expected at a December 12 community meeting in Sewanee. Elementary school students even raised more than $3,000 with a no-pipeline bake sale.</p>
+
+      <p>That local resistance now faces a project that is much larger than Sewanee. Southern Natural Gas wants to build about 470 miles of new natural gas pipeline from Sumner County, Tennessee, to Monroe County, Georgia. About 150 miles would cross Tennessee. The Tennessee route would pass through Sumner, Macon, Trousdale, Smith, DeKalb, Cannon, Warren, Coffee, Franklin, and Marion counties. Kinder Morgan says about 760 Tennessee property owners sit on the early route.</p>
+
+      <p class="section-label">What Kinder Morgan Wants to Build</p>
+
+      <p>Southern Natural Gas is owned equally by subsidiaries of Kinder Morgan and Southern Company. Kinder Morgan would build and operate the line. The pipe would be 48 inches across. That is wider than the 42-inch size typical of interstate gas pipelines. The project also includes new and expanded compressor stations. Three compressor sites have been identified in Tennessee, in Sumner, Trousdale, and Franklin counties.</p>
+
+      <p>The company's November fact sheet put the design at up to 2.6 billion cubic feet of gas per day. Kinder Morgan's current project page puts the figure at about 3.66 billion cubic feet per day. The company says final capacity and spending will depend on the ultimate scope. That difference matters. Landowners are being asked to react to a route and a project whose final size is still moving.</p>
+
+      <p>The November fact sheet put the total cost at about $7.6 billion. Kinder Morgan's share is expected to be about $3.1 billion. The company calls its Tennessee spending a $1.3 billion investment. It projects about 7,000 temporary construction jobs and 50 permanent jobs across the full project. It also promises millions of dollars in local tax revenue. Company representative Allen Fore estimated that Franklin County alone could receive $1.6 million or $1.7 million a year.</p>
+
+      <p>Those are real benefits, especially for rural counties with small tax bases. They are not the whole ledger. Construction jobs end. The permanent job count is small beside the length of the line. Tax revenue goes to county government, while the easement, construction damage, and long-term restrictions land on individual owners. The central question is whether the public benefit is large enough, and proven enough, to justify taking that control from hundreds of people.</p>
+
+      <p class="section-label">The Customers Nobody Will Name</p>
+
+      <p>Kinder Morgan says Southern Natural Gas has already reached a final investment decision. It secured long-term take-or-pay transportation agreements with shippers. Take-or-pay means customers commit to pay for capacity whether they use all of it or not. That gives the project a commercial foundation. It does not, by itself, prove that every mile of the chosen route serves the public interest.</p>
+
+      <p>The company describes the project as a response to growing residential, commercial, and industrial demand. It also points to gas-fired electric generation and grid reliability. Those claims may be true. The public record still leaves out the names of the shippers and the exact share of capacity tied to each use. Without that information, Tennessee landowners cannot judge who needs the gas, where it will be burned, or how much of the demand is firm.</p>
+
+      <p>Data centers sit inside that missing answer. Kinder Morgan approved the Southeast Connector during a period when it was telling investors that power generation, data centers, and liquefied natural gas exports were driving gas demand. Southern Company, the project's co-owner, reported 21 gigawatts of signed large-load contracts in the third quarter of 2026. It also said data center electricity use rose 59 percent in that quarter. None of that proves a specific data center will receive this gas. It does show why residents do not accept the idea that data centers have nothing to do with the project.</p>
+
+      <p>The distinction is important. A data center does not need a direct pipe connection to drive pipeline construction. It can sign a power contract with a utility. The utility can then buy more gas or build more gas generation. The pipeline company can truthfully say the data center is not its customer. The landowner still loses the easement so the larger system can serve that load. Public review should follow the demand through the utility, not stop at the first contract.</p>
+
+      <p>Georgia's recent gas use also complicates the shortage story. Federal data show Georgia consumed about 787 billion cubic feet of natural gas in 2022. Consumption was about 760 billion cubic feet in 2024 and about 765 billion cubic feet in 2025. That does not disprove future growth. It does mean the case rests heavily on forecasts, signed utility contracts, and projects that have not yet reached full operation. Forecasts can be wrong in both directions. A buried pipeline and a permanent easement are much harder to reverse.</p>
+
+      <p class="section-label">What Tennessee Gets, and What It Gives Up</p>
+
+      <p>Pearigen's letter makes a blunt claim. Based on the University's review, the pipeline would cross Tennessee without providing natural gas directly to Tennessee residents. Kinder Morgan says the project would expand capacity across Middle Tennessee and prepare rural communities for business investment. State economic development officials have repeated that case. The company has not publicly identified a Tennessee delivery point or customer that would settle the dispute.</p>
+
+      <p>That gap should be closed before federal approval. If Tennessee communities will receive gas, the company should name the systems, delivery points, and expected volumes. If the main value is tax revenue and construction spending, it should say so plainly. If most of the gas is bound for power generation elsewhere, Tennesseans deserve to know that before their land is used as the corridor.</p>
+
+      <p>Landowners are now being offered $500 for permission to survey. A survey agreement is not an easement, and it is not permission to build. The permanent easement is generally expected to be about 50 feet wide. Company representatives have described a construction area of about 125 feet. That means cleared trees, disturbed soil, access roads, and limits on future building or planting inside the easement. Payment may be significant for some owners. It does not restore the right to say no after federal approval.</p>
+
+      <p>That is the property-rights core of the fight. Before approval, Kinder Morgan must negotiate. After the Federal Energy Regulatory Commission issues a certificate, the Natural Gas Act gives the company eminent domain authority if it cannot reach agreement with an owner. A court can then set compensation. The owner may be paid, but the choice is gone. That power can be justified for a truly necessary public project. It should not be granted on vague claims about growth.</p>
+
+      <p class="section-label">The Mountain Is Not Empty Land</p>
+
+      <p>The Cumberland Plateau is the hardest part of the route to defend. Sewanee sits on about 13,000 acres, including more than 11,000 acres of natural forest. The preliminary route crosses about two miles of the Domain. It also passes through the St. Andrew's-Sewanee campus and near homes in the Deep Woods neighborhood. A cleared corridor through old forest is not erased when grass grows back over the trench. The easement remains open, and the forest remains split.</p>
+
+      <p>The water concern is more specific. Pearigen says the preliminary route runs between Lake Jackson and Lake O'Donnell. Those lakes supply water to the University and the Sewanee community, serving about 6,000 people. The route is about 1,200 feet from Lake O'Donnell and less than 1,000 feet from Lake Jackson, according to his letter. Sewanee Utility District has also warned that the line could affect the Lake Dimmick watershed. A pipeline does not have to leak directly into a lake to create a problem. Construction runoff, erosion, fuel spills, and blasting near shallow soils all belong in the review.</p>
+
+      <p>The geology makes construction harder. Topsoil on the Domain is often only two to six feet deep before solid rock. Burying a 48-inch pipe there will require significant blasting. That raises questions about fractured rock, groundwater movement, erosion, and damage beyond the trench. It also raises the cost of getting the route wrong. A line drawn across a map does not show what blasting will do to a watershed.</p>
+
+      <p>The route also crosses a long-term forest research site established in 1976. It may affect habitat for up to 12 species on federal or state endangered, threatened, or watch lists. Pearigen says one pre-contact Native American habitation site on the school campus would be directly affected. Two more archaeological sites sit about 100 feet outside the estimated survey corridor. These are not decorative concerns. They are the kind of site-specific facts federal environmental review exists to test.</p>
+
+      <p>A compressor station is proposed in Roark's Cove below Sewanee. Pearigen warns that cool air settling in the cove could trap emissions. He also says the station would be visible and audible from public overlooks. Kinder Morgan should have to model air pollution, noise, lighting, and emergency access for that exact site. A general promise to meet federal rules is not a substitute for local evidence.</p>
+
+      <p class="section-label">Safety Is Not a Slogan</p>
+
+      <p>Modern pipelines can operate safely for decades. That fact does not make risk imaginary. On February 9, 2026, a Tennessee Gas Pipeline line ruptured near Winchester, Kentucky. The failure formed a crater, forced four homes to evacuate, and closed a road. Federal regulators said it appeared to begin at a crack in an original construction wrinkle bend. On July 7, another Tennessee Gas Pipeline line ruptured in Boyd County, Kentucky. The force threw a 25-foot section of pipe from the ground and left a crater 56 feet long and 34 feet wide. Residents within one mile were evacuated.</p>
+
+      <p>On November 21, a Southern Natural Gas line released gas and caught fire near Ward, Alabama. Nobody was injured. The company shut down and depressurized the segment. It later said a third-party line strike was the likely cause, with evidence of tree felling and soil ripping inside the easement. That explanation cuts both ways. It may clear the company of a pipe defect. It also shows that buried lines remain exposed to work by people who may not know, or may not respect, what lies below.</p>
+
+      <p>These incidents involved different lines, ages, and causes. They do not prove the Southeast Connector would fail. They do prove that emergency planning cannot be treated as a public relations exercise. Sewanee's volunteer fire department covers about 77 square miles. Pearigen says its capacity for a large pipeline incident would be limited. Kinder Morgan should have to show, county by county, how leaks would be detected, how fast valves would close, who would evacuate residents, and what equipment would already be in place.</p>
+
+      <p class="section-label">The Decision Will Not Be Made in Sewanee</p>
+
+      <p>Local opposition matters, but it does not control the outcome. Tennessee law limits the power of cities and counties to block fossil fuel infrastructure. A county resolution can record opposition and pressure officials. It cannot simply veto an interstate pipeline. The main decision sits with the Federal Energy Regulatory Commission.</p>
+
+      <p>The company planned to seek entry into the federal pre-filing process in late 2026. It expects to file its certificate application in the third quarter of 2027. Construction could begin in late 2028. Service could begin in phases in late 2030. Those dates are company estimates, not approvals. The route can still change during environmental review.</p>
+
+      <p>That timeline gives opponents time, but only if they use it early. Federal review is where route alternatives, water crossings, endangered species, archaeological sites, compressor emissions, and landowner impacts must enter the record. Comments that arrive after the route hardens carry less weight. The University, the school, the water utility, and individual landowners each hold facts the company does not. Those facts need to be filed, mapped, and defended.</p>
+
+      <p class="section-label">What Happens Next</p>
+
+      <p>The Southeast Connector may serve real demand. The Southeast is growing. Utilities need reliable power. Gas can support that system, and signed take-or-pay contracts show that buyers are willing to pay. None of that answers the narrower question before Tennessee. Why should this route cross this school, this forest, and this watershed, and why should 760 Tennessee owners bear the cost of a project whose customers remain unnamed?</p>
+
+      <p>Kinder Morgan can strengthen its case by answering in public. Name the shippers or explain why confidentiality prevents it. Separate firm demand from speculative growth. Identify Tennessee delivery points. Publish the route data landowners need to judge the impact. Show the alternatives that avoid Sewanee and explain why each was rejected. Put the safety and emergency plans in writing before asking for eminent domain power.</p>
+
+      <p>Until then, the burden of proof sits with the company. A pipeline company asking to cross private farms, a school campus, a university forest, and a drinking water watershed should bring more than a fact sheet. It should bring evidence. Tennessee land should not become the easiest path between Appalachian gas and somebody else's power demand.</p>
+
+      <p class="section-label">Sources</p>
+
+      <ul class="sources-list">
+        <li><a href="https://thesewaneepurple.org/2026/12/06/pipeline-opposition-grows-vice-chancellor-contacts-local-state-and-federal-officials/">The Sewanee Purple: Pipeline Opposition Grows; Vice-Chancellor Raises Concerns With Government Officials</a></li>
+        <li><a href="https://thesewaneepurple.org/2026/11/24/sewanee-students-call-a-campus-meeting-against-proposed-pipeline/">The Sewanee Purple: Sewanee Students Call a Campus Meeting Against Proposed Pipeline</a></li>
+        <li><a href="https://www.tennessean.com/story/news/local/sumner/2026/11/09/tennessee-gas-pipeline-kinder-morgan/92568745007/">The Tennessean: Proposed 470-Mile Gas Pipeline Would Affect 760 Tennessee Landowners</a></li>
+        <li><a href="https://www.kindermorgan.com/getattachment/b5350ca3-5ceb-4b3b-bb90-3caf41110bd2/11-06-26-Southeast-Connector-Fact-Sheet.pdf?lang=en-US">Kinder Morgan: Southeast Connector Project Fact Sheet, November 2026</a></li>
+        <li><a href="https://www.kindermorgan.com/Operations/Projects/Southeast-Connector">Kinder Morgan: Southeast Connector Project</a></li>
+        <li><a href="https://thesewaneepurple.org/2026/11/16/locals-protest-over-proposed-pipeline-cutting-through-domain-and-st-andrews-sewanee/">The Sewanee Purple: Locals Protest Over Proposed Pipeline Cutting Through Domain and St. Andrews-Sewanee</a></li>
+        <li><a href="https://ir.kindermorgan.com/news/news-details/2026/Kinder-Morgan-Reports-Record-Third-Quarter-2026-Financial-Results/default.aspx">Kinder Morgan: Record Third Quarter 2026 Financial Results</a></li>
+        <li><a href="https://www.utilitydive.com/news/southern/874111/">Utility Dive: Southern Co. Eyes $100B Spending Plan on Natural Gas, Nuclear and Other Investments</a></li>
+        <li><a href="https://www.eia.gov/dnav/ng/ng_sum_snd_a_EPG0_VC0_Mmcf_a.htm">U.S. Energy Information Administration: Natural Gas Consumption by State</a></li>
+        <li><a href="http://ferc.gov/sites/default/files/2025-08/25_An%20Interstate%20Natural%20Gas%20Facility%20on%20My%20Land_LOW_0.pdf">Federal Energy Regulatory Commission: An Interstate Natural Gas Facility on My Land?</a></li>
+        <li><a href="https://www.sewaneemessenger.com/headlines/?archive=2026-12">Sewanee Mountain Messenger: December 2026 Headlines</a></li>
+        <li><a href="https://primis.phmsa.dot.gov/enforcement-documents/22026005CAO/22026005CAO_Corrective Action Order_02112026_(26-364272)_text.pdf">Pipeline and Hazardous Materials Safety Administration: Tennessee Gas Pipeline Corrective Action Order, February 11, 2026</a></li>
+        <li><a href="https://primis.phmsa.dot.gov/enforcement-documents/22026011CAO/22026011CAO_Corrective Action Order_07092026_(26-377117)_text.pdf">Pipeline and Hazardous Materials Safety Administration: Tennessee Gas Pipeline Corrective Action Order, July 9, 2026</a></li>
+        <li><a href="https://jcsentinel.com/news/article_b6e90c69-be19-4747-8c18-c6c8d61942bd.html">Jackson County Sentinel: Proposed Natural Gas Pipeline Would Cross Jackson, DeKalb Counties</a></li>
+        <li><a href="https://www.khsu.org/2022-05-07/tennessee-passes-bill-that-protects-oil-and-gas-industry">WPLN via KHSU: Tennessee Passes Bill That Protects Oil and Gas Industry</a></li>
+      </ul>
+
+    </div>
+
+    <div class="closing"><em>Wetwear Deep Dive</em></div>
+    <div class="author">Sandy B. Patterson</div>
+
+  </article>
+
+  <footer>&copy; Sandy B. Patterson</footer>
+
+  <script src="../../reader.js"></script>
+
+</body>
+</html>
