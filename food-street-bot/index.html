@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AutoFoodStreet — Sandy B. Patterson</title>
-  <meta name="description" content="AutoFoodStreet plays Food Street for you in LDPlayer: cooks, plants, harvests and serves orders. Free for Windows." />
+  <meta name="description" content="AutoFoodStreet plays Food Street for you in LDPlayer: runs Food Club events, clipboard orders and prep lists, plants, harvests and serves. Free for Windows." />
   <style>
     /* Site styles, taken from bookshelf.html so this page belongs to the site
        rather than sitting beside it. */
@@ -143,26 +143,62 @@
       <div class="tagline">A bot for Food Street</div>
       <p class="lede">
         It plays the game while you sleep. It cooks, plants, harvests, fills
-        Food Club and clipboard orders, and gets itself unstuck when the game
-        or the emulator freezes.
+        Food Club and clipboard orders, keeps a stock list you set, and gets
+        itself unstuck when the game or the emulator freezes.
       </p>
     </div>
 
     <div class="get">
       <a class="download" href="AutoFoodStreet.zip" download>Download AutoFoodStreet</a>
-      <div class="meta">Test build · 26 MB · Windows 10 or later</div>
+      <div class="meta">Test build · about 32 MB · Windows 10 or later</div>
     </div>
+
+    <section>
+      <h2>What it does</h2>
+      <ul>
+        <li><strong>Food Club events.</strong> Reads the event board, cooks the dishes at the
+            event stations, grows the event crops and hands orders in. It sounds an alarm when
+            an express order appears and works that one first.</li>
+        <li><strong>Clipboard orders.</strong> Works through the clipboard, quickest or best
+            coins per hour first, and gives up on orders that are stuck or would take too long.</li>
+        <li><strong>Prep work.</strong> You say what to keep in stock (milk, cheese, carrots&hellip;).
+            It works out the ingredients, travels to each station and keeps the list topped up.</li>
+        <li><strong>Food Truck, Chef Challenge, Delivery event and the daily prize wheel.</strong>
+            Each is its own job you can tick on or off.</li>
+        <li><strong>Sells spare crops</strong> when your Pantry fills up. It never sells tools,
+            saws or anything it was not told to.</li>
+        <li><strong>Keeps itself running.</strong> Closes pop-ups, notices when the game is not
+            in front, goes to the Play Store when the game says an update is available, and
+            restarts the game or LDPlayer when something freezes.</li>
+        <li><strong>Says why it is idle.</strong> A cycle that did nothing tells you the reason in
+            the Log tab, so you are not left guessing.</li>
+      </ul>
+    </section>
+
+    <figure class="shot">
+      <img src="images/afsd-prep-work.png" alt="The Prep work tab: a Keep in stock list and an Add items list with search and filters" loading="lazy" />
+      <figcaption>Prep work: pick what to keep in stock, press Save list</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <img src="images/afsd-settings.png" alt="The Settings tab with switches and steppers for Food Club, Alarms and Clipboard Orders" loading="lazy" />
+      <figcaption>Settings: every feature has its own switch, grouped by job</figcaption>
+    </figure>
 
     <section>
       <h2>Install</h2>
       <ul>
-        <li><strong>Get LDPlayer 9</strong> from ldplayer.net and install it in its usual
-            folder. In LDPlayer's Settings, set the resolution to <strong>1600 x 900</strong>.</li>
+        <li><strong>Get LDPlayer</strong> (version 9 or 14) from ldplayer.net and install it in its
+            usual folder. In LDPlayer's Settings, set the resolution to <strong>1600 x 900</strong>
+            and turn on <strong>ADB debugging &rarr; Open local connection</strong>.</li>
         <li><strong>Install Food Street</strong> inside LDPlayer and sign in once.</li>
         <li><strong>Unzip AutoFoodStreet</strong> anywhere, for example your Documents folder.</li>
         <li><strong>Double-click &ldquo;Install AFSD.bat&rdquo;.</strong> It downloads its own copy
             of Python (about 25 MB) into that folder, adds the two libraries it needs, puts an
             AutoFoodStreet shortcut on your desktop and opens the bot.</li>
+        <li><strong>Follow the setup wizard</strong> the first time it opens. It checks LDPlayer,
+            the ADB connection, the screen size and Food Street, one step at a time, and tells you
+            what to fix. You can reopen it any time from Settings.</li>
         <li><strong>Tick the jobs you want</strong> on the left and press Start.</li>
       </ul>
       <div class="warn">
@@ -180,9 +216,10 @@
       <h2>What you need</h2>
       <table class="facts">
         <tr><td>Windows</td><td>10 or later, 64-bit</td></tr>
-        <tr><td>LDPlayer 9</td><td>Resolution 1600 x 900 (other 16:9 sizes work, less well tested)</td></tr>
+        <tr><td>LDPlayer</td><td>Version 9 or 14, resolution 1600 x 900 (other 16:9 sizes work, less well tested). Keep its window open, not minimised.</td></tr>
         <tr><td>Food Street</td><td>Installed and signed in inside LDPlayer</td></tr>
-        <tr><td>Internet</td><td>Only for the first install</td></tr>
+        <tr><td>Internet</td><td>For the first install and for updates</td></tr>
+        <tr><td>Disk</td><td>A few hundred MB free (Python and its libraries are installed inside the unzipped folder)</td></tr>
       </table>
     </section>
 
@@ -190,13 +227,19 @@
       <h2>Read this first</h2>
       <p>
         This is a test build of a bot I wrote for my own game. It is unfinished.
-        It learned my kitchen first, so some dishes will need training on yours,
-        and Update and Send logs do not work in this copy yet.
+        It learned my kitchen first, so a dish it has not seen may be skipped until
+        it learns it, and you may hit screens it does not know yet.
+      </p>
+      <p>
+        <strong>Updates:</strong> press the Update button in the bot to get the newest version.
+        <strong>Send logs</strong> does not work in this copy yet, so if something breaks,
+        tell me what you saw and a screenshot helps most.
       </p>
       <p>
         It never spends gems or real money, and it never taps a buy button.
-        It is a fan project, not made by or connected with the makers of Food Street.
-        Use it at your own risk: it comes with no warranty.
+        It runs on your own PC and needs no account. It is a fan project, not made by
+        or connected with the makers of Food Street. Use it at your own risk: it comes
+        with no warranty.
       </p>
     </section>
 
