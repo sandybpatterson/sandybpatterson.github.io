@@ -243,6 +243,35 @@
       </p>
     </section>
 
+    <section>
+      <h2>Questions</h2>
+      <p><strong>Can I get banned?</strong> Bots can break a game's rules, and I cannot promise what the
+         makers of Food Street will do. It plays slowly and the way a person would (taps and swipes in
+         LDPlayer), and it never spends gems, but use it at your own risk.</p>
+      <p><strong>Does the PC have to stay on?</strong> Yes. The bot, LDPlayer and the game all run on your
+         PC. Keep Windows awake and LDPlayer open (behind other windows is fine, minimised is not).</p>
+      <p><strong>Other emulators, phones, Mac?</strong> No. Windows and LDPlayer only for now.</p>
+      <p><strong>Will it work on my kitchen?</strong> It was built on mine. It learns new dishes by itself
+         where it can, and skips what it cannot read. Tell me what it missed.</p>
+      <p><strong>Where are my settings and logs?</strong> In the AutoFoodStreet folder you unzipped.
+         Nothing is sent anywhere unless you press Send logs.</p>
+    </section>
+
+    <section>
+      <h2>Latest build</h2>
+      <p id="ver">Checking&hellip;</p>
+      <p>Recent changes: setup wizard, LDPlayer 14 support, handles the game's &ldquo;update available&rdquo;
+         screen by itself, steadier Prep work, and a Log line that says why a cycle did nothing.</p>
+    </section>
+
+    <script>
+      fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+        var d = new Date(v.built);
+        document.getElementById('ver').textContent = 'Built ' + d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) +
+          ' · build ' + String(v.sha || '').slice(0, 7);
+      }).catch(function () { document.getElementById('ver').textContent = 'Version information is not available right now.'; });
+    </script>
+
     <footer>
       AutoFoodStreet test build · Sandy B. Patterson
     </footer>
