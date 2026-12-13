@@ -150,12 +150,12 @@
 
     <div class="get">
       <a class="download" href="StockSimBot.zip" download>Download Stock Sim Bot</a>
-      <div class="meta">About 12 KB &middot; Windows, Mac or Linux with Python 3.10+</div>
+      <div class="meta">Version 2.0 &middot; about 20 KB &middot; Windows, Mac or Linux with Python 3.10+</div>
     </div>
 
     <figure class="shot">
-      <img src="images/stock-sim-bot.png" alt="The Stock Sim Bot window: account totals across the top, a chart of the bot against holding the index, current holdings and a trade log" loading="lazy" />
-      <figcaption>Seven fake trading days in: up $199, but $97 behind just holding the index</figcaption>
+      <img src="images/stock-sim-bot.png" alt="The Dashboard: account totals, a chart of the bot against holding the index, current holdings, and a trade log that explains every trade" loading="lazy" />
+      <figcaption>Dashboard: every trade says which rule fired and why</figcaption>
     </figure>
 
     <section>
@@ -175,32 +175,66 @@
     </section>
 
     <section>
-      <h2>What it does</h2>
+      <h2>How it decides</h2>
       <ul>
-        <li><strong>Trades on its own.</strong> It buys when a stock&rsquo;s short-term average
-            climbs above its longer one, and sells on a 1% loss, a 2% gain, or when the trend
-            turns back down. At most four stocks at a time, at most 20% of the account in each.</li>
-        <li><strong>Pays every cost.</strong> The bid-ask spread, slippage, the SEC fee and
-            FINRA&rsquo;s trading fee on every sale, and a commission if you set one.</li>
-        <li><strong>Never holds overnight.</strong> It sells everything ten minutes before the
-            close, like a real day trader.</li>
-        <li><strong>Keeps score.</strong> Account value, profit, fees, spread cost, win rate,
-            and the one number that matters: bot vs. just holding the index.</li>
-        <li><strong>Remembers.</strong> Close the window and it picks up where it left off.
-            Every trade is saved to a spreadsheet file you can open in Excel.</li>
+        <li><strong>Buy:</strong> for each stock it tracks a short average price (last 5 minutes)
+            and a long one (last 20 minutes). When the short one climbs above the long one, the
+            price has started rising, so it buys. If several stocks signal at once, it picks the
+            strongest.</li>
+        <li><strong>Sell:</strong> whichever comes first: down 1% (stop-loss), up 2% (take-profit),
+            the trend flips back down, or 10 minutes before the market closes. It never holds
+            overnight.</li>
+        <li><strong>Costs:</strong> every trade pays the bid-ask spread, slippage, and the SEC and
+            FINRA fees on sales, the same as a real $0-commission broker.</li>
+        <li><strong>Score:</strong> the number that matters is <strong>Bot vs. holding</strong>:
+            how far ahead or behind the bot is compared with buying the index and doing nothing.</li>
       </ul>
     </section>
 
     <section>
-      <h2>Two markets</h2>
+      <h2>Three ways to test it</h2>
       <table class="facts">
-        <tr><td>Fake market</td><td>Made-up stocks that move like real ones. Runs any time, day or night,
-            and a speed slider runs a whole trading day in seconds. Nothing to install beyond Python.</td></tr>
-        <tr><td>Real prices</td><td>Real 1-minute prices from Yahoo Finance (they can lag a little).
-            Trades only while the market is open, 8:30 AM to 3:00 PM Central, Monday to Friday.
-            Needs two small add-ons, see below.</td></tr>
+        <tr><td>Real history</td><td>Replays the last 7 days of real 1-minute prices (or 60 days of
+            5-minute prices) through the bot in seconds. The quickest honest test.</td></tr>
+        <tr><td>Live</td><td>Trades on today&rsquo;s real prices from Yahoo Finance as they happen,
+            8:30 AM to 3:00 PM Central on weekdays. Slowest, but the most honest test, because
+            the bot can&rsquo;t peek at the future.</td></tr>
+        <tr><td>Practice</td><td>Made-up stocks that run any time, with a speed slider. Proves
+            nothing about real money. It&rsquo;s for watching the bot work at night and on weekends.</td></tr>
       </table>
     </section>
+
+    <figure class="shot">
+      <img src="images/history-test.png" alt="The Real history test tab: a summary, a chart, day-by-day results and the settings finder table" loading="lazy" />
+      <figcaption>Real history test (shown here with sample data)</figcaption>
+    </figure>
+
+    <section>
+      <h2>Finding better settings</h2>
+      <p>
+        <strong>Find better settings</strong> tries 63 combinations of the averages, stop-loss and
+        take-profit and ranks them. The catch: try enough combinations and one will look great on
+        past data by pure luck. So it trains on the earlier 70% of the days, then checks the top
+        five on the last 30%, days they never saw. Trust the <strong>Unseen days</strong> column.
+        Settings that only win on training days were lucky.
+      </p>
+    </section>
+
+    <section>
+      <h2>Settings you can change</h2>
+      <p>
+        Pick <strong>Careful</strong>, <strong>Normal</strong> or <strong>Aggressive</strong>, then
+        tweak anything: the averages, stop-loss, take-profit, how much goes into one stock, how
+        many stocks at once, starting cash, which stocks to trade, and every cost. Each setting
+        has a plain-English explanation next to it. <strong>Restore all defaults</strong> puts
+        everything back.
+      </p>
+    </section>
+
+    <figure class="shot">
+      <img src="images/settings.png" alt="The Settings tab: risk-style buttons and every setting with an explanation beside it" loading="lazy" />
+      <figcaption>Settings: presets, plus every number explained</figcaption>
+    </figure>
 
     <section>
       <h2>Install</h2>
@@ -208,13 +242,24 @@
         <li><strong>Get Python</strong> from python.org. In the installer, tick
             <strong>&ldquo;Add Python to PATH.&rdquo;</strong></li>
         <li><strong>Unzip Stock Sim Bot</strong> anywhere, for example your Documents folder.</li>
-        <li><strong>Double-click &ldquo;run_bot.bat&rdquo;</strong> and press Start.</li>
-        <li><strong>For real prices,</strong> open Command Prompt once and run
-            <strong>pip install yfinance tzdata</strong>.</li>
+        <li><strong>Double-click &ldquo;run_bot.bat.&rdquo;</strong></li>
+        <li><strong>Follow the setup guide</strong> that opens the first time. It explains how the
+            bot works, installs what real prices need with one button, and lets you pick a risk
+            style. Reopen it any time with the Setup guide button.</li>
       </ul>
-      <p>All the settings (starting cash, stocks to watch, fees, the strategy&rsquo;s numbers) sit in a
-         block at the top of <strong>stock_sim_bot.py</strong> and are easy to change.</p>
+      <div class="warn">
+        <span class="label">Windows may warn you</span>
+        <p>
+          If Windows says <strong>&ldquo;Windows protected your PC,&rdquo;</strong> click
+          <strong>More info</strong>, then <strong>Run anyway</strong>.
+        </p>
+      </div>
     </section>
+
+    <figure class="shot">
+      <img src="images/setup-guide.png" alt="The setup guide's risk-style step: Careful, Normal and Aggressive, each explained, and a starting cash box" loading="lazy" />
+      <figcaption>The setup guide walks you through it the first time</figcaption>
+    </figure>
 
     <section>
       <h2>Read this first</h2>
@@ -232,7 +277,7 @@
         They change from time to time, so update them in the settings if they move.
       </p>
       <p>
-        <strong>Real-price mode is new</strong> and depends on Yahoo Finance, which can change
+        <strong>Real prices come from Yahoo Finance</strong>, free and a little delayed. Yahoo can change how it works
         without notice. If prices stop loading, tell me what the status bar says.
       </p>
     </section>

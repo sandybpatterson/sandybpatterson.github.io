@@ -93,7 +93,11 @@ books live in their own repos; some live as folders inside this repo.
   $10,000 (fake market or real Yahoo prices), charging spread, slippage, SEC
   fee and FINRA TAF, scored against holding the index. Source of truth is
   meant to move to its own repo (not created yet); until then rebuild the
-  zip from the files in it.
+  zip from the files in it. v2.0 (2026-12-13) added a first-run setup
+  guide (one-click yfinance install), a Settings tab with Careful / Normal /
+  Aggressive presets, a Real history test tab (7d 1-min or 60d 5-min replay)
+  and a settings finder with a 70/30 train/unseen-days split. The
+  history-test screenshot uses sample data and its caption says so.
 
 **Not linked anywhere (test page):**
 - **Podcast to Transcript** — `/transcribe/index.html`, added 2026-11-23.
