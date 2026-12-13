@@ -86,6 +86,15 @@ books live in their own repos; some live as folders inside this repo.
   in `sw.js` if icons/manifest change. `recipes/checklist.html` is just a
   redirect to it (the two recipe pages it came from were deleted).
 
+- **Stock Sim Bot &mdash; paper-money day trading** — `/stock-sim-bot/`, added
+  2026-12-12, last button in the link-tree. Page + `StockSimBot.zip`
+  (`stock_sim_bot.py`, `run_bot.bat`, `README.txt`) + screenshot in
+  `stock-sim-bot/images/`. A Python/tkinter window that day-trades a fake
+  $10,000 (fake market or real Yahoo prices), charging spread, slippage, SEC
+  fee and FINRA TAF, scored against holding the index. Source of truth is
+  meant to move to its own repo (not created yet); until then rebuild the
+  zip from the files in it.
+
 **Not linked anywhere (test page):**
 - **Podcast to Transcript** — `/transcribe/index.html`, added 2026-11-23.
   Paste a direct audio link (or pick a file if the host blocks browser

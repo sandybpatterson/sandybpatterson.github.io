@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Sim Bot — Sandy B. Patterson</title>
+  <meta name="description" content="A free paper-trading bot: it day-trades a pretend $10,000 on its own, pays every real cost, and keeps score against holding the index." />
+  <style>
+    /* Site styles, taken from bookshelf.html so this page belongs to the site
+       rather than sitting beside it. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0a;
+      color: #e8e8e8;
+      font-family: Georgia, 'Times New Roman', serif;
+      min-height: 100vh;
+    }
+    a { color: #c9a84c; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 40px;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e1e1e;
+    }
+    .nav-brand {
+      font-family: 'Courier New', monospace; font-size: 0.75rem;
+      letter-spacing: 0.15em; text-transform: uppercase; color: #c9a84c;
+    }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      font-family: 'Courier New', monospace; font-size: 0.72rem;
+      letter-spacing: 0.08em; text-transform: uppercase; color: #888;
+      padding: 5px 14px; border: 1px solid transparent; border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-links a:hover { color: #c9a84c; border-color: #c9a84c44; }
+
+    .wrap { max-width: 680px; margin: 0 auto; padding: 0 28px 100px; }
+
+    .hero { padding: 76px 0 8px; text-align: center; }
+    .eyebrow {
+      font-family: 'Courier New', monospace; font-size: 0.7rem;
+      letter-spacing: 0.22em; text-transform: uppercase; color: #c9a84c;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 3rem; line-height: 1.05; letter-spacing: 0.02em; margin-bottom: 10px; }
+    .tagline {
+      font-family: 'Courier New', monospace; font-size: 0.74rem;
+      letter-spacing: 0.16em; text-transform: uppercase; color: #8a8177;
+      margin-bottom: 26px;
+    }
+    .lede { font-size: 1.15rem; line-height: 1.6; color: #c8c4bd; max-width: 34em; margin: 0 auto; }
+
+    /* download */
+    .get { text-align: center; padding: 40px 0 8px; }
+    .download {
+      display: inline-block;
+      font-family: 'Courier New', monospace; font-size: 0.86rem;
+      letter-spacing: 0.16em; text-transform: uppercase; font-weight: bold;
+      color: #14120c; background: #c9a84c;
+      padding: 16px 38px; border: 1px solid #c9a84c;
+      transition: background 0.15s;
+    }
+    .download:hover { background: #dcb954; text-decoration: none; }
+    .download:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .meta {
+      font-family: 'Courier New', monospace; font-size: 0.68rem;
+      letter-spacing: 0.1em; color: #6b655b; margin-top: 14px;
+    }
+
+    section { padding: 46px 0 0; border-top: 1px solid #1e1e1e; margin-top: 46px; }
+    h2 {
+      font-family: 'Courier New', monospace; font-size: 0.74rem;
+      letter-spacing: 0.2em; text-transform: uppercase; color: #8a8177;
+      margin-bottom: 18px;
+    }
+    p { line-height: 1.7; color: #c8c4bd; margin-bottom: 15px; }
+    strong { color: #e8e8e8; }
+
+    .warn {
+      border-left: 3px solid #c9a84c; background: #130f09;
+      padding: 18px 22px; margin: 4px 0 20px;
+    }
+    .warn p:last-child { margin-bottom: 0; }
+    .warn .label {
+      font-family: 'Courier New', monospace; font-size: 0.66rem;
+      letter-spacing: 0.16em; text-transform: uppercase; color: #c9a84c;
+      display: block; margin-bottom: 8px;
+    }
+
+    ul { margin: 0 0 15px 20px; }
+    li { line-height: 1.7; color: #c8c4bd; margin-bottom: 9px; }
+
+    .facts { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    .facts td { padding: 9px 14px 9px 0; border-bottom: 1px solid #1a1a1a; vertical-align: top; color: #c8c4bd; }
+    .facts td:first-child {
+      font-family: 'Courier New', monospace; font-size: 0.7rem;
+      letter-spacing: 0.1em; text-transform: uppercase; color: #6b655b;
+      white-space: nowrap; width: 34%;
+    }
+
+    .shot {
+      margin: 44px 0 0;
+      border: 1px solid #1e1e1e;
+      background: #130f09;
+      padding: 10px;
+    }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot figcaption {
+      font-family: 'Courier New', monospace; font-size: 0.66rem;
+      letter-spacing: 0.1em; color: #6b655b; text-align: center;
+      padding: 10px 4px 2px;
+    }
+
+    footer {
+      margin-top: 60px; padding-top: 24px; border-top: 1px solid #1e1e1e;
+      font-family: 'Courier New', monospace; font-size: 0.68rem;
+      letter-spacing: 0.1em; color: #6b655b; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <span class="nav-brand">Sandy B. Patterson</span>
+    <div class="nav-links">
+      <a href="https://sandybpatterson.github.io/ai-tools-directory/">AI Tools</a>
+      <a href="https://sandybpatterson.github.io/ai-news/">Sandy's Blog</a>
+      <a href="https://sandybpatterson.github.io/bookshelf.html">&larr; Bookshelf</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="eyebrow">Free &middot; Paper money only</div>
+      <h1>Stock Sim Bot</h1>
+      <div class="tagline">A day-trading bot that bets fake money</div>
+      <p class="lede">
+        Leave a window open and a bot day-trades a pretend $10,000 by itself.
+        Every trade pays the real costs, and the whole time it keeps score
+        against just buying the index and holding it.
+      </p>
+    </div>
+
+    <div class="get">
+      <a class="download" href="StockSimBot.zip" download>Download Stock Sim Bot</a>
+      <div class="meta">About 12 KB &middot; Windows, Mac or Linux with Python 3.10+</div>
+    </div>
+
+    <figure class="shot">
+      <img src="images/stock-sim-bot.png" alt="The Stock Sim Bot window: account totals across the top, a chart of the bot against holding the index, current holdings and a trade log" loading="lazy" />
+      <figcaption>Seven fake trading days in: up $199, but $97 behind just holding the index</figcaption>
+    </figure>
+
+    <section>
+      <h2>Why I built it</h2>
+      <p>
+        Most people who day-trade lose money. A study of nearly 20,000 day traders in
+        Brazil found that only about 3% of the ones who stuck with it past 300 days
+        came out ahead. &ldquo;Commission-free&rdquo; trading isn&rsquo;t free either:
+        you still pay the bid-ask spread on every trade, plus small regulatory fees
+        whenever you sell.
+      </p>
+      <p>
+        So instead of finding out with real money, this bot finds out with fake money.
+        If it can&rsquo;t beat just holding the index after costs, you&rsquo;ve learned
+        that for free.
+      </p>
+    </section>
+
+    <section>
+      <h2>What it does</h2>
+      <ul>
+        <li><strong>Trades on its own.</strong> It buys when a stock&rsquo;s short-term average
+            climbs above its longer one, and sells on a 1% loss, a 2% gain, or when the trend
+            turns back down. At most four stocks at a time, at most 20% of the account in each.</li>
+        <li><strong>Pays every cost.</strong> The bid-ask spread, slippage, the SEC fee and
+            FINRA&rsquo;s trading fee on every sale, and a commission if you set one.</li>
+        <li><strong>Never holds overnight.</strong> It sells everything ten minutes before the
+            close, like a real day trader.</li>
+        <li><strong>Keeps score.</strong> Account value, profit, fees, spread cost, win rate,
+            and the one number that matters: bot vs. just holding the index.</li>
+        <li><strong>Remembers.</strong> Close the window and it picks up where it left off.
+            Every trade is saved to a spreadsheet file you can open in Excel.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Two markets</h2>
+      <table class="facts">
+        <tr><td>Fake market</td><td>Made-up stocks that move like real ones. Runs any time, day or night,
+            and a speed slider runs a whole trading day in seconds. Nothing to install beyond Python.</td></tr>
+        <tr><td>Real prices</td><td>Real 1-minute prices from Yahoo Finance (they can lag a little).
+            Trades only while the market is open, 8:30 AM to 3:00 PM Central, Monday to Friday.
+            Needs two small add-ons, see below.</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Install</h2>
+      <ul>
+        <li><strong>Get Python</strong> from python.org. In the installer, tick
+            <strong>&ldquo;Add Python to PATH.&rdquo;</strong></li>
+        <li><strong>Unzip Stock Sim Bot</strong> anywhere, for example your Documents folder.</li>
+        <li><strong>Double-click &ldquo;run_bot.bat&rdquo;</strong> and press Start.</li>
+        <li><strong>For real prices,</strong> open Command Prompt once and run
+            <strong>pip install yfinance tzdata</strong>.</li>
+      </ul>
+      <p>All the settings (starting cash, stocks to watch, fees, the strategy&rsquo;s numbers) sit in a
+         block at the top of <strong>stock_sim_bot.py</strong> and are easy to change.</p>
+    </section>
+
+    <section>
+      <h2>Read this first</h2>
+      <div class="warn">
+        <span class="label">Not financial advice</span>
+        <p>
+          This bot never touches a real brokerage account and never trades real money.
+          It is a learning toy. A strategy that looks good here can still lose money
+          for real, and past results don&rsquo;t predict future ones.
+        </p>
+      </div>
+      <p>
+        <strong>Fee rates used:</strong> SEC fee of $20.60 per $1 million sold (since April 4, 2026),
+        FINRA trading fee of $0.000195 per share sold, up to $9.79 per trade (2026 rate).
+        They change from time to time, so update them in the settings if they move.
+      </p>
+      <p>
+        <strong>Real-price mode is new</strong> and depends on Yahoo Finance, which can change
+        without notice. If prices stop loading, tell me what the status bar says.
+      </p>
+    </section>
+
+    <footer>
+      Stock Sim Bot &middot; Sandy B. Patterson
+    </footer>
+
+  </div>
+</body>
+</html>
