@@ -129,6 +129,32 @@
     .count { color: #999; font-style: italic; margin-bottom: 8px; }
     .empty { color: #777; font-style: italic; padding: 16px 4px; }
     .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
+    #list li.sec-head {
+      display: block; border-bottom: 1px solid #2a2a2a; padding: 22px 4px 6px;
+      font-family: 'Courier New', monospace; font-size: 0.75rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: #c9a84c;
+    }
+    #list li.sec-head:first-child { padding-top: 4px; }
+    .tag {
+      flex: none; font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase;
+      color: #888; background: transparent; border: 1px solid #2a2a2a;
+      border-radius: 999px; padding: 3px 9px; max-width: 9em;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .tag:hover { color: #c9a84c; border-color: #c9a84c66; }
+    #list li.done .tag { display: none; }
+    #secDlg .secs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    #secDlg .secs button { text-align: left; }
+    #secDlg .secs button.on { background: #c9a84c; color: #0a0a0a; }
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+      z-index: 20; display: flex; gap: 14px; align-items: center;
+      width: max-content; max-width: calc(100vw - 32px);
+      background: #1a1a1a; border: 1px solid #333; border-radius: 10px;
+      padding: 10px 12px 10px 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+    }
+    .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toast button { flex: none; }
   </style>
 </head>
 <body>
@@ -156,6 +182,19 @@
       <button type="button" id="reset">Clear all</button>
     </div>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button type="button" class="pill solid" id="undoBtn">Undo</button>
+  </div>
+
+  <dialog id="secDlg" aria-labelledby="secTitle">
+    <button type="button" class="close" id="secClose" aria-label="Close">&times;</button>
+    <h2 id="secTitle">Which section?</h2>
+    <p id="secItem" class="url" style="margin:0"></p>
+    <div class="secs" id="secList"></div>
+    <p class="small">The list remembers your choice next time you add it.</p>
+  </dialog>
 
   <dialog id="installDlg" aria-labelledby="dlgTitle">
     <button type="button" class="close" id="dlgClose" aria-label="Close">&times;</button>
@@ -199,44 +238,152 @@
   </dialog>
 
   <script>
-    var KEY = 'sbp-recipe-checklist';
+    var KEY = 'sbp-recipe-checklist';      // kept from the recipe-checklist days so old lists survive
+    var LEARN_KEY = 'sbp-shopping-sections'; // item name -> section the user picked
     var DEFAULTS = [];
     var seq = 0;
+
+    // ── Store sections, in the order you'd walk a typical store ──
+    var SECTIONS = ['Produce', 'Bakery', 'Deli', 'Meat & Seafood', 'Dairy & Eggs', 'Frozen',
+                    'Pantry', 'Snacks', 'Drinks', 'Household', 'Personal Care', 'Baby & Pet', 'Other'];
+    var WORDS = {
+      'Produce': 'sweet potato, red onion, green bean, green onion, salad mix, bell pepper, apple, banana, orange, lemon, lime, grape, strawberry, strawberries, blueberry, blueberries, raspberry, raspberries, berries, cherry, cherries, peach, pear, plum, mango, pineapple, watermelon, melon, cantaloupe, kiwi, avocado, tomato, potato, onion, garlic, ginger, carrot, celery, lettuce, romaine, spinach, kale, cabbage, broccoli, cauliflower, cucumber, zucchini, squash, pepper, jalapeno, mushroom, corn, asparagus, radish, beet, herb, cilantro, parsley, basil, mint, dill, scallion, salad, fruit, vegetable, veggie, produce',
+      'Bakery': 'english muffin, hamburger bun, hot dog bun, bread, loaf, bagel, bun, roll, croissant, muffin, donut, doughnut, tortilla, pita, baguette, cake, pie, sourdough',
+      'Deli': 'lunch meat, rotisserie chicken, potato salad, deli, sliced, salami, pepperoni, prosciutto, hummus',
+      'Meat & Seafood': 'hot dog, ground beef, chicken breast, chicken thigh, chicken, beef, steak, pork, bacon, sausage, turkey, ham, lamb, brisket, ribs, roast, meatball, fish, salmon, tuna, steak, shrimp, crab, cod, tilapia, scallop, lobster, wing',
+      'Dairy & Eggs': 'cream cheese, sour cream, half and half, heavy cream, greek yogurt, cottage cheese, whipped cream, oat milk, almond milk, biscuit dough, milk, egg, butter, cheese, cheddar, mozzarella, parmesan, swiss, cream, yogurt, creamer, margarine',
+      'Frozen': 'ice cream, frozen pizza, frozen dinner, tv dinner, frozen vegetable, tater tot, frozen, popsicle, waffle, ice, fries',
+      'Pantry': 'brown sugar, olive oil, vegetable oil, peanut butter, maple syrup, pasta sauce, soy sauce, hot sauce, bbq sauce, chicken broth, black beans, tomato paste, baking soda, baking powder, chocolate chip, taco shell, mac and cheese, rice, pasta, spaghetti, noodle, macaroni, flour, sugar, salt, spice, oil, vinegar, cereal, oatmeal, oats, jelly, jam, honey, syrup, ketchup, mustard, mayo, mayonnaise, relish, salsa, sauce, dressing, ranch, soup, broth, stock, beans, canned, yeast, vanilla, cocoa, coffee, tea, stuffing, gravy, ramen, black pepper',
+      'Snacks': 'potato chips, tortilla chips, trail mix, granola bar, fruit snack, chips, cracker, cookie, pretzel, popcorn, nuts, peanut, almond, cashew, candy, chocolate, gum, snack, jerky',
+      'Drinks': 'sparkling water, orange juice, apple juice, energy drink, water, soda, pop, coke, pepsi, sprite, juice, lemonade, gatorade, beer, wine, seltzer, kombucha',
+      'Household': 'paper towel, toilet paper, trash bag, garbage bag, aluminum foil, plastic wrap, sandwich bag, dish soap, dishwasher detergent, laundry detergent, light bulb, dryer sheet, fabric softener, tissue, napkin, foil, ziploc, bleach, cleaner, sponge, battery',
+      'Personal Care': 'body wash, shaving cream, band aid, cotton swab, q tip, shampoo, conditioner, soap, toothpaste, toothbrush, floss, deodorant, razor, lotion, sunscreen, tylenol, advil, ibuprofen, vitamin, bandage, tampon, pad, makeup',
+      'Baby & Pet': 'baby food, dog food, cat food, cat litter, pet treat, dog treat, diaper, wipe, formula, litter'
+    };
+    // Some words decide the section no matter what else is in the name.
+    var FORCE = [[/\bfrozen\b/, 'Frozen'], [/\bcanned\b|\bcan of\b/, 'Pantry']];
+    var RULES = [];
+    Object.keys(WORDS).forEach(function (sec) {
+      WORDS[sec].split(/\s*,\s*/).forEach(function (w) { RULES.push([w, sec]); });
+    });
+    // Longest keyword wins, so "peanut butter" beats "butter" and "ice cream" beats "cream".
+    RULES.sort(function (a, b) { return b[0].length - a[0].length; });
+    RULES = RULES.map(function (r) {
+      var esc = r[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return [new RegExp('(^|[^a-z])' + esc + '(e?s)?($|[^a-z])'), r[1]];
+    });
+
+    function norm(t) { return t.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+    var learned;
+    try { learned = JSON.parse(localStorage.getItem(LEARN_KEY)) || {}; } catch (e) { learned = {}; }
+    function guess(text) {
+      var n = norm(text);
+      if (learned[n] && SECTIONS.indexOf(learned[n]) !== -1) return learned[n];
+      for (var i = 0; i < FORCE.length; i++) if (FORCE[i][0].test(n)) return FORCE[i][1];
+      for (var j = 0; j < RULES.length; j++) if (RULES[j][0].test(n)) return RULES[j][1];
+      return 'Other';
+    }
+
     function fresh() {
-      return DEFAULTS.map(function (t) { return { id: ++seq, text: t, done: false, at: 0 }; });
+      return DEFAULTS.map(function (t) { return { id: ++seq, text: t, done: false, at: 0, sec: guess(t) }; });
     }
     var items;
     try { items = JSON.parse(localStorage.getItem(KEY)); } catch (e) { items = null; }
     if (!Array.isArray(items)) items = fresh();
-    items.forEach(function (i) { if (i.id > seq) seq = i.id; });
+    items.forEach(function (i) {
+      if (i.id > seq) seq = i.id;
+      if (SECTIONS.indexOf(i.sec) === -1) i.sec = guess(i.text); // lists from before sections
+    });
 
     function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} }
 
+    // ── Undo: snapshot the list before anything that throws items away ──
+    var undoSnap = null, toastTimer = null;
+    var toast = document.getElementById('toast');
+    function snapshot(msg) {
+      undoSnap = JSON.stringify(items);
+      document.getElementById('toastMsg').textContent = msg;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.hidden = true; undoSnap = null; }, 7000);
+    }
+    document.getElementById('undoBtn').addEventListener('click', function () {
+      if (undoSnap) { items = JSON.parse(undoSnap); save(); render(); }
+      undoSnap = null; clearTimeout(toastTimer); toast.hidden = true;
+    });
+
+    // ── Section picker ──
+    var secDlg = document.getElementById('secDlg');
+    var secList = document.getElementById('secList');
+    var picking = null;
+    SECTIONS.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pill'; b.textContent = s;
+      b.addEventListener('click', function () {
+        if (picking) {
+          picking.sec = s;
+          learned[norm(picking.text)] = s;
+          try { localStorage.setItem(LEARN_KEY, JSON.stringify(learned)); } catch (e) {}
+          save(); render();
+        }
+        secDlg.close();
+      });
+      secList.appendChild(b);
+    });
+    function pickSection(item) {
+      picking = item;
+      document.getElementById('secItem').textContent = item.text;
+      Array.prototype.forEach.call(secList.children, function (b) {
+        b.classList.toggle('on', b.textContent === item.sec);
+      });
+      if (secDlg.showModal) secDlg.showModal(); else secDlg.setAttribute('open', '');
+    }
+    secDlg.addEventListener('close', function () { picking = null; });
+    document.getElementById('secClose').addEventListener('click', function () { secDlg.close(); });
+    secDlg.addEventListener('click', function (e) { if (e.target === secDlg) secDlg.close(); });
+
     var listEl = document.getElementById('list');
+    function heading(text) {
+      var h = document.createElement('li');
+      h.className = 'sec-head'; h.textContent = text;
+      listEl.appendChild(h);
+    }
+    function row(item) {
+      var li = document.createElement('li');
+      if (item.done) li.className = 'done';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.id = 'i' + item.id; cb.checked = item.done;
+      cb.addEventListener('change', function () {
+        item.done = cb.checked; item.at = Date.now(); save(); render();
+      });
+      var label = document.createElement('label');
+      label.htmlFor = cb.id; label.textContent = item.text;
+      var tag = document.createElement('button');
+      tag.type = 'button'; tag.className = 'tag'; tag.textContent = 'Move';
+      tag.setAttribute('aria-label', 'Change section for ' + item.text);
+      tag.addEventListener('click', function () { pickSection(item); });
+      var del = document.createElement('button');
+      del.className = 'del'; del.type = 'button'; del.textContent = '×';
+      del.setAttribute('aria-label', 'Delete ' + item.text);
+      del.addEventListener('click', function () {
+        snapshot('Deleted “' + item.text + '”');
+        items = items.filter(function (i) { return i !== item; }); save(); render();
+      });
+      li.appendChild(cb); li.appendChild(label); li.appendChild(tag); li.appendChild(del);
+      listEl.appendChild(li);
+    }
     function render() {
       var todo = items.filter(function (i) { return !i.done; });
       var done = items.filter(function (i) { return i.done; })
                       .sort(function (a, b) { return a.at - b.at; });
       listEl.innerHTML = '';
-      todo.concat(done).forEach(function (item) {
-        var li = document.createElement('li');
-        if (item.done) li.className = 'done';
-        var cb = document.createElement('input');
-        cb.type = 'checkbox'; cb.id = 'i' + item.id; cb.checked = item.done;
-        cb.addEventListener('change', function () {
-          item.done = cb.checked; item.at = Date.now(); save(); render();
-        });
-        var label = document.createElement('label');
-        label.htmlFor = cb.id; label.textContent = item.text;
-        var del = document.createElement('button');
-        del.className = 'del'; del.type = 'button'; del.textContent = '\u00d7';
-        del.setAttribute('aria-label', 'Delete ' + item.text);
-        del.addEventListener('click', function () {
-          items = items.filter(function (i) { return i !== item; }); save(); render();
-        });
-        li.appendChild(cb); li.appendChild(label); li.appendChild(del);
-        listEl.appendChild(li);
+      SECTIONS.forEach(function (s) {
+        var inSec = todo.filter(function (i) { return i.sec === s; });
+        if (!inSec.length) return;
+        heading(s);
+        inSec.forEach(row);
       });
+      if (done.length) { heading('In the cart'); done.forEach(row); }
       if (!items.length) {
         var e = document.createElement('li');
         e.className = 'empty'; e.textContent = 'Nothing on the list. Add something above.';
@@ -251,14 +398,18 @@
       var input = document.getElementById('newItem');
       var text = input.value.trim();
       if (!text) return;
-      items.push({ id: ++seq, text: text, done: false, at: 0 });
+      items.push({ id: ++seq, text: text, done: false, at: 0, sec: guess(text) });
       input.value = ''; save(); render(); input.focus();
     });
     document.getElementById('clearDone').addEventListener('click', function () {
+      var n = items.filter(function (i) { return i.done; }).length;
+      if (!n) return;
+      snapshot('Cleared ' + n + ' checked item' + (n === 1 ? '' : 's'));
       items = items.filter(function (i) { return !i.done; }); save(); render();
     });
     document.getElementById('reset').addEventListener('click', function () {
       if (items.length && confirm('Remove everything from the list?')) {
+        snapshot('Cleared the whole list');
         items = fresh(); save(); render();
       }
     });
