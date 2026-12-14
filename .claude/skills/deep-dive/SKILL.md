@@ -216,9 +216,10 @@ saved under its SODA-ready name — she can grab it and drop it straight into
 `new_chapters` with no renaming.
 
 ## Image slots for Muse (owner rule, 2026-12-13)
-Sandy makes the photos in Muse. In every article, add a couple (usually 2) image slots at natural breaks, each a plain description of the photo it should be, no generated image:
+Sandy makes the photos in Muse. In every article, add a couple (usually 2) image slots at natural breaks. Each is an HTML COMMENT, so readers never see it, holding a plain description of the photo:
 ```html
-      <!-- IMAGE SLOT: replace this div with <img class="header-img" src="images/..." alt="..."> -->
-      <div class="img-slot"><strong>Image for Muse</strong>What the photo should show. No real people's faces.</div>
+      <!-- IMAGE FOR MUSE: What the photo should show. No real people's faces.
+           When the photo is ready, replace this comment with:
+           <img class="header-img" src="images/FILE.jpg" alt="What the photo should show. No real people's faces."> -->
 ```
-The `.img-slot` style is in the template. The .txt converter ignores these divs.
+When the photo is added, the description becomes the image's alt text (accessibility). Find slots with: grep -n "IMAGE FOR MUSE".

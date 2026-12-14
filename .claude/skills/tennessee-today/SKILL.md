@@ -145,9 +145,10 @@ Confirm the push actually landed (`git log --oneline -1 origin/main` after fetch
 Summarize the article for the user the way you would any finished piece of writing: the headline, what the Big Story was, and a quick list of what else got covered. They may want to sanity-check a stat or ask for a different lead story before it's considered final — a push is easy to follow up with another commit, so don't treat this as unfixable once it's live.
 
 ## Image slots for Muse (owner rule, 2026-12-13)
-Sandy makes the photos in Muse. In every article, add a couple (usually 2) image slots at natural breaks, each a plain description of the photo it should be, no generated image:
+Sandy makes the photos in Muse. In every article, add a couple (usually 2) image slots at natural breaks. Each is an HTML COMMENT, so readers never see it, holding a plain description of the photo:
 ```html
-      <!-- IMAGE SLOT: replace this div with <img class="header-img" src="images/..." alt="..."> -->
-      <div class="img-slot"><strong>Image for Muse</strong>What the photo should show. No real people's faces.</div>
+      <!-- IMAGE FOR MUSE: What the photo should show. No real people's faces.
+           When the photo is ready, replace this comment with:
+           <img class="header-img" src="images/FILE.jpg" alt="What the photo should show. No real people's faces."> -->
 ```
-The `.img-slot` style is in the template. The .txt converter ignores these divs.
+When the photo is added, the description becomes the image's alt text (accessibility). Find slots with: grep -n "IMAGE FOR MUSE".
