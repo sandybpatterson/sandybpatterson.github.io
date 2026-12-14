@@ -107,6 +107,8 @@ books live in their own repos; some live as folders inside this repo.
   refreshes `app/`, `version.json` and `StockSimBot.zip`; then push.
   Never hand-edit `app/` without re-running release.py, or the fingerprints
   won't match and every bot will refuse the update.
+  Full developer notes, code map, testing approach and known gaps:
+  `stock-sim-bot/DEVNOTES.md`. Read it before changing the bot.
 
 **Not linked anywhere (test page):**
 - **Podcast to Transcript** — `/transcribe/index.html`, added 2026-11-23.
