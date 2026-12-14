@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<title>Manuscript</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --bg:#0a0a0a; --fg:#e8e2d4; --dim:#8a8275; --gold:#c9a84c; --line:#2a2620; --fs:19px; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); }
+  body { font-family:Georgia,'Times New Roman',serif; -webkit-text-size-adjust:100%; }
+  button,select,input { font:inherit; }
+  header { position:sticky; top:0; z-index:5; display:flex; gap:6px; align-items:center;
+    padding:calc(env(safe-area-inset-top) + 8px) 10px 8px; background:rgba(10,10,10,.92);
+    backdrop-filter:blur(6px); border-bottom:1px solid var(--line); font-family:'Courier New',monospace; font-size:14px; }
+  header .title { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--gold); }
+  .btn { background:none; border:1px solid var(--line); color:var(--fg); border-radius:8px; padding:7px 10px; cursor:pointer; }
+  .btn.gold { border-color:var(--gold); color:var(--gold); }
+  .btn.on { background:var(--gold); color:#111; }
+  .btn:disabled { opacity:.35; }
+  main { max-width:680px; margin:0 auto; padding:24px 20px calc(env(safe-area-inset-bottom) + 120px); font-size:var(--fs); line-height:1.7; }
+  .blk { border-radius:6px; margin:0 -8px; padding:2px 8px; }
+  .blk:active { background:#15130f; }
+  .blk.dirty { box-shadow:inset 3px 0 0 var(--gold); }
+  .blk p { margin:.9em 0; }
+  .blk h1 { font-size:1.5em; color:var(--gold); margin:.6em 0 .2em; font-weight:normal; }
+  .blk h2,.blk h3 { font-size:1.15em; font-style:italic; color:var(--dim); font-weight:normal; margin:.2em 0 1em; }
+  .blk hr { border:0; text-align:center; margin:1.6em 0; }
+  .blk hr::after { content:'\2022  \2022  \2022'; color:var(--dim); }
+  mark.em { background:#5a2a1a; color:#ffd2b8; border-radius:2px; padding:0 2px; }
+  textarea.edit { width:100%; font:inherit; line-height:inherit; color:var(--fg); background:#15130f; border:1px solid var(--gold);
+    border-radius:6px; padding:10px; resize:none; overflow:hidden; display:block; margin:.6em 0; }
+  textarea.raw { width:100%; min-height:70vh; font:15px/1.55 'Courier New',monospace; color:var(--fg); background:#111; border:1px solid var(--line); border-radius:6px; padding:12px; }
+  .panel { position:fixed; inset:0; z-index:10; background:var(--bg); overflow:auto; display:none;
+    padding:calc(env(safe-area-inset-top) + 16px) 18px 40px; font-family:'Courier New',monospace; font-size:15px; }
+  .panel.open { display:block; }
+  .panel h2 { color:var(--gold); font-weight:normal; margin:0 0 14px; }
+  .panel label { display:block; margin:14px 0 4px; color:var(--dim); }
+  .panel input { width:100%; padding:10px; background:#15130f; color:var(--fg); border:1px solid var(--line); border-radius:8px; }
+  .list a { display:block; padding:13px 4px; border-bottom:1px solid var(--line); color:var(--fg); text-decoration:none; }
+  .list a.cur { color:var(--gold); }
+  .note { color:var(--dim); font-size:13px; line-height:1.5; }
+  .bar { position:fixed; left:0; right:0; bottom:0; z-index:5; display:flex; gap:8px; justify-content:center; align-items:center;
+    padding:10px 10px calc(env(safe-area-inset-bottom) + 10px); background:rgba(10,10,10,.94); border-top:1px solid var(--line);
+    font-family:'Courier New',monospace; font-size:14px; }
+  #status { color:var(--dim); flex:1; text-align:center; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#222; color:var(--fg); padding:10px 16px; border-radius:8px;
+    font-family:'Courier New',monospace; font-size:14px; display:none; z-index:20; max-width:90vw; }
+</style>
+</head>
+<body>
+<header>
+  <button class="btn" id="bList" aria-label="Chapters">&#9776;</button>
+  <div class="title" id="title">Manuscript</div>
+  <button class="btn" id="bSmaller" aria-label="Smaller text">A&minus;</button>
+  <button class="btn" id="bBigger" aria-label="Bigger text">A+</button>
+  <button class="btn" id="bSettings" aria-label="Settings">&#9881;</button>
+</header>
+
+<main id="main"><p class="note">Open the chapter list (&#9776;) to pick a chapter.</p></main>
+
+<div class="bar">
+  <button class="btn" id="bDash" title="Highlight em dashes">&mdash;</button>
+  <button class="btn" id="bRaw">Raw</button>
+  <span id="status"></span>
+  <button class="btn" id="bRevert" disabled>Undo all</button>
+  <button class="btn gold" id="bSave" disabled>Save</button>
+</div>
+
+<div class="panel" id="pList">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2>Chapters</h2><button class="btn" data-close>Close</button>
+  </div>
+  <div class="note" id="folderNote"></div>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="panel" id="pSettings">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2>Settings</h2><button class="btn" data-close>Close</button>
+  </div>
+  <label>GitHub token (stays on this device only)</label>
+  <input id="sToken" type="password" autocomplete="off" placeholder="github_pat_...">
+  <label>Repository (owner/name)</label>
+  <input id="sRepo" autocomplete="off">
+  <label>Branch</label>
+  <input id="sBranch" autocomplete="off">
+  <label>Folder with the chapter .md files</label>
+  <input id="sFolder" autocomplete="off">
+  <p class="note">Other books: change the folder, for example <code>stories</code>. Only <code>.md</code> files are listed.</p>
+  <p><button class="btn gold" id="bSaveSettings">Save settings</button>
+     <button class="btn" id="bForget">Forget token</button></p>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const LS = localStorage;
+  const cfg = {
+    token: LS.getItem('ed.token') || '',
+    repo: LS.getItem('ed.repo') || 'sandybpatterson/sandybpatterson.github.io',
+    branch: LS.getItem('ed.branch') || 'main',
+    folder: LS.getItem('ed.folder') || 'dead-men-on-thrones/chapters',
+  };
+  let fs = +LS.getItem('ed.fs') || 19;
+  let showDash = LS.getItem('ed.dash') === '1';
+  let doc = null;   // {path, sha, original, parts:[text, sep, text, sep...]}
+  let rawMode = false;
+
+  // ---------- helpers ----------
+  const toast = (msg, ms = 2600) => { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); };
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const b64dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  const b64enc = s => { const bytes = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+  const api = async (path, opts = {}) => {
+    const headers = { 'Accept': 'application/vnd.github+json' };
+    if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    const r = await fetch('https://api.github.com/repos/' + cfg.repo + path, { ...opts, headers, cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.message || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+    return j;
+  };
+
+  // ---------- markdown (tiny, enough for chapters) ----------
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<em>$2</em>');
+    if (showDash) s = s.replace(/—/g, '<mark class="em">—</mark>');
+    return s;
+  }
+  function renderBlock(t) {
+    const s = t.trim();
+    if (!s) return '<p>&nbsp;</p>';
+    if (/^(-{3,}|\*{3,})$/.test(s)) return '<hr>';
+    const h = s.match(/^(#{1,6})\s+(.*)$/s);
+    if (h) { const n = Math.min(h[1].length, 3); return `<h${n}>${inline(h[2])}</h${n}>`; }
+    return '<p>' + inline(s).replace(/\n/g, '<br>') + '</p>';
+  }
+
+  // ---------- document model: split keeps separators so untouched text is byte-identical ----------
+  const split = text => text.split(/(\n[ \t]*\n\s*)/);
+  const joined = () => doc.parts.join('');
+  const draftKey = () => 'ed.draft:' + cfg.repo + ':' + doc.path;
+  const isDirty = () => doc && joined() !== doc.original;
+
+  function updateBar() {
+    const dirty = isDirty();
+    $('bSave').disabled = !dirty || !cfg.token;
+    $('bRevert').disabled = !dirty;
+    $('bDash').classList.toggle('on', showDash);
+    $('bRaw').classList.toggle('on', rawMode);
+    if (!doc) { $('status').textContent = ''; return; }
+    const text = joined();
+    const words = (text.match(/\S+/g) || []).length;
+    const dashes = (text.match(/—/g) || []).length;
+    $('status').textContent = (dirty ? 'Unsaved · ' : '') + words + ' words' + (dashes ? ' · ' + dashes + ' —' : '');
+    if (dirty) LS.setItem(draftKey(), JSON.stringify({ sha: doc.sha, text })); else LS.removeItem(draftKey());
+  }
+
+  function render() {
+    const m = $('main');
+    if (!doc) return;
+    m.innerHTML = '';
+    if (rawMode) {
+      const ta = document.createElement('textarea');
+      ta.className = 'raw'; ta.value = joined(); ta.spellcheck = true;
+      ta.addEventListener('input', () => { doc.parts = split(ta.value); doc.dirtyIdx = null; updateBar(); });
+      m.appendChild(ta); updateBar(); return;
+    }
+    const origParts = split(doc.original);
+    for (let i = 0; i < doc.parts.length; i += 2) {
+      const div = document.createElement('div');
+      div.className = 'blk'; div.dataset.i = i;
+      if (doc.parts[i] !== origParts[i]) div.classList.add('dirty');
+      div.innerHTML = renderBlock(doc.parts[i]);
+      m.appendChild(div);
+    }
+    updateBar();
+  }
+
+  function editBlock(div) {
+    if (div.querySelector('textarea')) return;
+    const i = +div.dataset.i;
+    const ta = document.createElement('textarea');
+    ta.className = 'edit'; ta.value = doc.parts[i]; ta.spellcheck = true;
+    const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+    ta.addEventListener('input', () => { doc.parts[i] = ta.value; grow(); updateBar(); });
+    ta.addEventListener('blur', () => {
+      // Edits that add blank lines become new blocks; re-split the whole doc losslessly.
+      doc.parts = split(joined());
+      render();
+    });
+    div.innerHTML = ''; div.appendChild(ta); grow(); ta.focus();
+  }
+  $('main').addEventListener('click', e => {
+    const div = e.target.closest('.blk');
+    if (div && !e.target.closest('textarea')) editBlock(div);
+  });
+
+  // ---------- loading / saving ----------
+  async function openFile(path) {
+    closePanels();
+    $('main').innerHTML = '<p class="note">Loading…</p>';
+    try {
+      const j = await api('/contents/' + encodeURI(path) + '?ref=' + encodeURIComponent(cfg.branch));
+      const text = b64dec(j.content);
+      doc = { path, sha: j.sha, original: text, parts: split(text) };
+      const draft = JSON.parse(LS.getItem(draftKey()) || 'null');
+      if (draft && draft.text !== text) {
+        if (draft.sha !== j.sha) toast('Restored unsaved edits. Note: the file changed on GitHub since.', 5000);
+        else toast('Restored your unsaved edits.');
+        doc.parts = split(draft.text);
+      }
+      LS.setItem('ed.last', path);
+      $('title').textContent = (text.match(/^#\s+(.+)$/m) || [, path.split('/').pop()])[1];
+      document.title = $('title').textContent;
+      render();
+      const y = +LS.getItem('ed.scroll:' + path) || 0;
+      requestAnimationFrame(() => scrollTo(0, y));
+    } catch (e) {
+      $('main').innerHTML = '<p class="note">Could not load: ' + esc(e.message) + '</p>';
+    }
+  }
+
+  async function save() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (!isDirty()) return;
+    if (!cfg.token) { toast('Add your GitHub token in Settings first.'); return; }
+    const text = joined();
+    $('bSave').disabled = true; $('status').textContent = 'Saving…';
+    try {
+      const name = doc.path.split('/').pop();
+      const j = await api('/contents/' + encodeURI(doc.path), {
+        method: 'PUT',
+        body: JSON.stringify({ message: 'Edit ' + name + ' from phone editor', content: b64enc(text), sha: doc.sha, branch: cfg.branch }),
+      });
+      doc.sha = j.content.sha; doc.original = text; doc.parts = split(text);
+      LS.removeItem(draftKey());
+      render(); toast('Saved to GitHub. Site updates in a minute or two.');
+    } catch (e) {
+      updateBar();
+      if (e.status === 409 || e.status === 422) toast('Save refused: the file changed on GitHub. Your edits are kept here; reload the chapter to merge.', 6000);
+      else if (e.status === 401 || e.status === 403 || e.status === 404) toast('Save refused (' + e.status + '). Check the token has Contents: read and write on this repo.', 6000);
+      else toast('Save failed: ' + e.message, 5000);
+    }
+  }
+
+  async function showList() {
+    openPanel('pList');
+    $('folderNote').textContent = cfg.repo + ' / ' + cfg.folder;
+    const list = $('list'); list.innerHTML = '<p class="note">Loading…</p>';
+    try {
+      const items = (await api('/contents/' + encodeURI(cfg.folder) + '?ref=' + encodeURIComponent(cfg.branch)))
+        .filter(x => x.type === 'file' && /\.md$/i.test(x.name))
+        .sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }));  // newest first
+      list.innerHTML = '';
+      for (const it of items) {
+        const a = document.createElement('a'); a.href = '#'; a.textContent = it.name.replace(/\.md$/i, '');
+        if (LS.getItem('ed.draft:' + cfg.repo + ':' + it.path)) a.textContent += '  • unsaved';
+        if (doc && doc.path === it.path) a.className = 'cur';
+        a.onclick = ev => { ev.preventDefault(); openFile(it.path); };
+        list.appendChild(a);
+      }
+      if (!items.length) list.innerHTML = '<p class="note">No .md files in that folder.</p>';
+    } catch (e) { list.innerHTML = '<p class="note">Could not list: ' + esc(e.message) + '</p>'; }
+  }
+
+  // ---------- UI wiring ----------
+  const openPanel = id => $(id).classList.add('open');
+  const closePanels = () => document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = closePanels);
+  $('bList').onclick = showList;
+  $('bSettings').onclick = () => { $('sToken').value = cfg.token; $('sRepo').value = cfg.repo; $('sBranch').value = cfg.branch; $('sFolder').value = cfg.folder; openPanel('pSettings'); };
+  $('bSaveSettings').onclick = () => {
+    cfg.token = $('sToken').value.trim(); cfg.repo = $('sRepo').value.trim(); cfg.branch = $('sBranch').value.trim() || 'main'; cfg.folder = $('sFolder').value.trim().replace(/^\/|\/$/g, '');
+    for (const k in cfg) LS.setItem('ed.' + k, cfg[k]);
+    closePanels(); updateBar(); toast('Settings saved.');
+  };
+  $('bForget').onclick = () => { cfg.token = ''; LS.removeItem('ed.token'); $('sToken').value = ''; updateBar(); toast('Token removed from this device.'); };
+  const setFs = v => { fs = Math.max(14, Math.min(28, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); LS.setItem('ed.fs', fs); };
+  $('bSmaller').onclick = () => setFs(fs - 1);
+  $('bBigger').onclick = () => setFs(fs + 1);
+  $('bDash').onclick = () => { showDash = !showDash; LS.setItem('ed.dash', showDash ? '1' : '0'); render(); };
+  $('bRaw').onclick = () => { if (!doc) return; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); rawMode = !rawMode; render(); };
+  $('bRevert').onclick = () => { if (doc && confirm('Throw away all unsaved edits to this chapter?')) { doc.parts = split(doc.original); render(); } };
+  $('bSave').onclick = save;
+  document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); save(); } });
+  let st; addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => doc && LS.setItem('ed.scroll:' + doc.path, scrollY), 300); });
+  addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  setFs(fs);
+  const last = LS.getItem('ed.last');
+  if (last) openFile(last); else showList();
+  if (!cfg.token) toast('Reading works now. Add a GitHub token in ⚙ to save edits.', 4500);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
