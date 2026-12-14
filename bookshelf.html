@@ -232,8 +232,9 @@
     .sbp-cover-square { aspect-ratio: 1 / 1; }
     .sbp-cover-square::before, .sbp-cover-square::after { display: none; }
     .sbp-cover-square.sbp-img-cover img { border-radius: 10px; }
-    /* The blog cover is landscape art, so it keeps its own proportions. */
-    .sbp-cover-wide { aspect-ratio: 1200 / 896; }
+    /* The blog cover is landscape art; it is cropped to the same size as
+       the book covers so the shelf reads as one even row (Trenton, 12/14). */
+    .sbp-cover-blog img { object-position: 46% 50%; }
 
     .sbp-summary {
       position: absolute;
@@ -376,7 +377,6 @@
       .shelf-wrap { max-width: 1240px; }
       .sbp-shelf { flex-wrap: nowrap; gap: 2rem; }
       .sbp-cover { width: 230px; }
-      .sbp-cover-wide { width: 300px; }
       .sbp-shelf-floor, .sbp-shelf-shadow { max-width: 1160px; }
       .link-tree {
         max-width: 1040px;
@@ -409,7 +409,7 @@
   <div class="shelf-wrap">
     <div class="sbp-shelf" id="shelf">
       <a href="https://sandybpatterson.github.io/ai-news/" class="sbp-book">
-        <div class="sbp-cover sbp-img-cover sbp-cover-square sbp-cover-wide">
+        <div class="sbp-cover sbp-img-cover sbp-cover-blog">
           <img src="images/blogcover.jpeg" alt="Sandy's Blog: a collection of thoughts, adventures, and everyday musings" />
         </div>
         <div class="sbp-summary">
