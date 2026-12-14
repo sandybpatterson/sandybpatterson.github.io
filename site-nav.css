@@ -55,3 +55,9 @@
 html.sbp-lock,html.sbp-lock body{overflow:hidden}
 @media (min-width:861px){html.sbp-lock,html.sbp-lock body{overflow:auto}}
 @media (max-width:860px){.sbp-hdr .sbp-menu-btn:hover{background:#1a1a18}}
+
+/* Phones: justified + hyphenated article text leaves big gaps and splits
+   words ("sub-sidiaries"). Left-align it on narrow screens. (2026-12-14) */
+@media (max-width: 600px) {
+  .article-body p { text-align: left !important; hyphens: manual !important; -webkit-hyphens: manual !important; }
+}
