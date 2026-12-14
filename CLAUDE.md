@@ -34,45 +34,7 @@ books live in their own repos; some live as folders inside this repo.
 - **AutoFoodStreet — Food Street bot** — links to `/food-street-bot/` (added 2026-11-23: page + `AutoFoodStreet.zip` test build, built from the private `afsd` repo; rebuild the zip from there when the bot changes)
 - **Stories from Winchester** — lives here, in `/stories/`
 - **Arden Remembers** — lives here, in `/arden-remembers/` (empty template — see below)
-- **Cyber City Pinball** — `/pinball/cyber/index.html`, added 2026-11-16. **Unlinked 2026-12-14** (Trenton: remove every reference): no link-tree button, no menu entry; the game files stay, reachable only by direct URL. Don't re-add links. As of
-  2026-11-23 the table is **drawn in code**: Sandy found the AI-painted playfields messy
-  (ramps that went nowhere), so the only image on the table is a plain floor texture,
-  `pinball/cyber/floor.jpg` (Sandy's, 9:16, a city/circuit backdrop with no machine
-  parts). Every rail, ramp, bumper, target, the scoop, slingshots, the mode wheel, arrows
-  and lamps are drawn by `buildLayers()` from the same coordinates the physics uses, so what
-  you see is what the ball hits. Don't go back to painted playfields that carry geometry.
-  The table is 568x1010 logical units. Most geometry is written in the coordinates of the
-  first (retired) art and mapped by `X()`/`Y()` near the top of the script; the ramps and the
-  wheel are set directly in table coordinates. Ramps are two U-shaped tracks (pink up/down
-  the left, cyan up/down the right) that each drop into their own side's inlane. Wheel wedge
-  labels come from `MISSIONS[].seg`; ramps are called PINK and CYAN in messages. Append
-  `#debug` to the URL to draw the collision geometry.
-  Sandy can supply more art (backglass, sprites, higher-res playfield) on
-  request. The tilt is a CSS rotateX on the canvas. Backglass art is
-  `pinball/cyber/backglass.jpg` (Sandy's, cropped to 346:294); the title
-  text is drawn over its empty sky in code, not baked into the image.
-  Flippers are drawn in code (Sandy tried a sprite and preferred these).
-  Scoreboard sits above the table; touch devices get FLIP buttons and a
-  drag-down plunger under it. It is a PWA scoped to `/pinball/cyber/`:
-  `manifest.webmanifest`, `sw.js`, icons, and self-hosted fonts in
-  `fonts/` (no Google Fonts, so it works offline). **Bump `VERSION` in
-  `sw.js` whenever any cached file changes**, or installed copies keep
-  serving old art; the page itself is network-first so HTML updates land.
-  Top-10 scores with initials live in localStorage `sbp-cybercity-scores`
-  (per device; the older single `sbp-cybercity-high` is migrated in). On
-  phones the site nav is hidden and a "Shelf" link sits in the menu bar.
-  Window chrome is turn-of-the-century desktop style (grey bevels, blue
-  gradient title bar, status bar), carried over from Starlight Patrol, an
-  earlier space-pinball table that Sandy had removed on 2026-11-22.
-  Rules (added 2026-11-22): skill shot (release the plunger in the green
-  band on the lane meter), nudge (X / Space / the plunger button while no
-  ball waits; 3+ quick nudges = TILT, flippers dead, bonus lost), left
-  outlane kickback (relit by missions), end-of-ball bonus count-up, and
-  multiball (knock down all 3 GRID targets to light the lock, sink the
-  scoop to lock; second lock releases 3 balls, ramps = jackpots, both then
-  scoop = super jackpot). Casual / Normal / Expert modes (menu button,
-  localStorage `sbp-cybercity-mode`) change ball save, ball count, gravity
-  and kickback relighting; top-score rows are tagged EZ / PRO.
+- **Cyber City Pinball** — removed 2026-12-14 (Trenton: unlinked, then the game files deleted). Don't bring it back unless asked.
 
 - **Shopping List &mdash; ad-free app** — `/shopping/index.html`, added
   2026-11-22, last button in the link-tree. A blank,
@@ -171,7 +133,7 @@ hide and a full-screen menu opens instead.
 - Applied to this repo, original-bug-book, beyond-ice-and-steam and
   ai-tools-directory, and to the article templates in `.claude/skills/*/references/`,
   so new briefs/deep dives/Tennessee Today get it automatically.
-- Left alone on purpose: pinball, transcribe, shopping, editor, claude-talk,
+- Left alone on purpose: transcribe, shopping, editor, claude-talk,
   lab-*, conpals, dashcam report, redirects.
 - `reader.js` puts its listen bar right under `#sbp-hdr` and sticks it below it;
   ai-tools `script.js` offsets its category bar by `#sbp-hdr`.
