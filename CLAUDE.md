@@ -34,7 +34,7 @@ books live in their own repos; some live as folders inside this repo.
 - **AutoFoodStreet — Food Street bot** — links to `/food-street-bot/` (added 2026-11-23: page + `AutoFoodStreet.zip` test build, built from the private `afsd` repo; rebuild the zip from there when the bot changes)
 - **Stories from Winchester** — lives here, in `/stories/`
 - **Arden Remembers** — lives here, in `/arden-remembers/` (empty template — see below)
-- **Cyber City Pinball** — `/pinball/cyber/index.html`, added 2026-11-16. As of
+- **Cyber City Pinball** — `/pinball/cyber/index.html`, added 2026-11-16. **Unlinked 2026-12-14** (Trenton: remove every reference): no link-tree button, no menu entry; the game files stay, reachable only by direct URL. Don't re-add links. As of
   2026-11-23 the table is **drawn in code**: Sandy found the AI-painted playfields messy
   (ramps that went nowhere), so the only image on the table is a plain floor texture,
   `pinball/cyber/floor.jpg` (Sandy's, 9:16, a city/circuit backdrop with no machine
@@ -160,7 +160,7 @@ Match this system for any new page added to the shelf, whether it lives in this 
 Every shelf page carries ONE shared header (Trenton's face lift): a house
 icon + HOME button (no SBP monogram, he didn't like it), pills Bookshelf /
 Books / Blog / Podcast / AI Tools, and a gold MENU button that opens a
-grouped menu (Read / Blog & News / Tools & Apps / Play, plus a "this page"
+grouped menu (Read / Blog & News / Tools & Apps, plus a "this page"
 group holding the page's own old nav links). On phones (<=860px) the pills
 hide and a full-screen menu opens instead.
 - Styles and behaviour live once in `/site-nav.css` and `/site-nav.js`
