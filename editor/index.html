@@ -51,7 +51,7 @@
     padding:10px 10px calc(env(safe-area-inset-bottom) + 10px); background:rgba(10,10,10,.94); border-top:1px solid var(--line);
     font-family:'Courier New',monospace; font-size:14px; }
   #status { color:var(--dim); flex:1; text-align:center; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#222; color:var(--fg); padding:10px 16px; border-radius:8px;
+  #toast { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 64px); transform:translateX(-50%); background:#222; color:var(--fg); padding:10px 16px; border-radius:8px;
     font-family:'Courier New',monospace; font-size:14px; display:none; z-index:20; max-width:90vw; }
 </style>
 </head>
@@ -86,6 +86,11 @@
   <div style="display:flex;justify-content:space-between;align-items:center">
     <h2>Settings</h2><button class="btn" data-close>Close</button>
   </div>
+  <div id="tokenHelp" class="note" style="display:none;border:1px solid var(--gold);border-radius:8px;padding:10px;color:var(--fg)">
+    To save, paste a GitHub token below. Make one at <b>github.com/settings/personal-access-tokens/new</b>:
+    Repository access &rarr; Only select repositories &rarr; sandybpatterson.github.io;
+    Permissions &rarr; Contents &rarr; Read and write. Generate, copy, paste here, tap Save settings, then Save again.
+  </div>
   <label>GitHub token (stays on this device only)</label>
   <input id="sToken" type="password" autocomplete="off" placeholder="github_pat_...">
   <label>Repository (owner/name)</label>
@@ -94,7 +99,8 @@
   <input id="sBranch" autocomplete="off">
   <label>Folder with the chapter .md files</label>
   <input id="sFolder" autocomplete="off">
-  <p class="note">Other books: change the folder, for example <code>stories</code>. Only <code>.md</code> files are listed.</p>
+  <p class="note">Other writing: change the folder, for example <code>stories</code>. Only <code>.md</code> files are listed.</p>
+  <p class="note">App version 2</p>
   <p><button class="btn gold" id="bSaveSettings">Save settings</button>
      <button class="btn" id="bForget">Forget token</button></p>
 </div>
@@ -155,7 +161,8 @@
 
   function updateBar() {
     const dirty = isDirty();
-    $('bSave').disabled = !dirty || !cfg.token;
+    $('bSave').disabled = !doc;
+    $('bSave').textContent = cfg.token ? 'Save' : 'Save…';
     $('bRevert').disabled = !dirty;
     $('bDash').classList.toggle('on', showDash);
     $('bRaw').classList.toggle('on', rawMode);
@@ -234,8 +241,9 @@
 
   async function save() {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    if (!isDirty()) return;
-    if (!cfg.token) { toast('Add your GitHub token in Settings first.'); return; }
+    if (!doc) { toast('Open a chapter first.'); return; }
+    if (!isDirty()) { toast('Nothing to save yet. Tap a paragraph, change it, then Save.', 4000); return; }
+    if (!cfg.token) { $('bSettings').onclick(); $('tokenHelp').style.display = 'block'; toast('Saving needs your GitHub token. Your edits are kept on this phone.', 6000); return; }
     const text = joined();
     $('bSave').disabled = true; $('status').textContent = 'Saving…';
     try {
@@ -246,12 +254,12 @@
       });
       doc.sha = j.content.sha; doc.original = text; doc.parts = split(text);
       LS.removeItem(draftKey());
-      render(); toast('Saved to GitHub. Site updates in a minute or two.');
+      render(); toast('✓ Saved to GitHub (' + j.commit.sha.slice(0, 7) + '). Site updates in a minute or two.', 5000);
     } catch (e) {
       updateBar();
       if (e.status === 409 || e.status === 422) toast('Save refused: the file changed on GitHub. Your edits are kept here; reload the chapter to merge.', 6000);
       else if (e.status === 401 || e.status === 403 || e.status === 404) toast('Save refused (' + e.status + '). Check the token has Contents: read and write on this repo.', 6000);
-      else toast('Save failed: ' + e.message, 5000);
+      else toast('Save failed: ' + e.message + (navigator.onLine ? '' : ' (you look offline)'), 6000);
     }
   }
 
@@ -284,7 +292,7 @@
   $('bSaveSettings').onclick = () => {
     cfg.token = $('sToken').value.trim(); cfg.repo = $('sRepo').value.trim(); cfg.branch = $('sBranch').value.trim() || 'main'; cfg.folder = $('sFolder').value.trim().replace(/^\/|\/$/g, '');
     for (const k in cfg) LS.setItem('ed.' + k, cfg[k]);
-    closePanels(); updateBar(); toast('Settings saved.');
+    closePanels(); $('tokenHelp').style.display = 'none'; updateBar(); toast(cfg.token ? 'Settings saved. Tap Save to save your edits.' : 'Settings saved.');
   };
   $('bForget').onclick = () => { cfg.token = ''; LS.removeItem('ed.token'); $('sToken').value = ''; updateBar(); toast('Token removed from this device.'); };
   const setFs = v => { fs = Math.max(14, Math.min(28, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); LS.setItem('ed.fs', fs); };
