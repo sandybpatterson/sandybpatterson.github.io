@@ -1404,10 +1404,20 @@
     wrapper.innerHTML = buildReaderHTML();
     const reader = wrapper.firstElementChild;
 
-    if (target) {
+    // The shared site header (site-nav.js, #sbp-hdr) stays on top: the bar goes
+    // below it and sticks just under it instead of at the very top.
+    const siteHdr = document.getElementById('sbp-hdr');
+    if (target && !(siteHdr && (target.compareDocumentPosition(siteHdr) & Node.DOCUMENT_POSITION_FOLLOWING))) {
       target.parentNode.insertBefore(reader, target);
+    } else if (siteHdr) {
+      siteHdr.insertAdjacentElement('afterend', reader);
     } else {
       document.body.prepend(reader);
+    }
+    if (siteHdr) {
+      const fit = () => { reader.style.top = siteHdr.offsetHeight + 'px'; };
+      fit();
+      window.addEventListener('resize', fit);
     }
   }
 
