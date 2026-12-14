@@ -45,7 +45,14 @@ books live in their own repos; some live as folders inside this repo.
   (`manifest.webmanifest`, `sw.js`, icons); the nav "Install" button opens a
   popup with Add-to-Home-Screen steps and a share/copy link. Its nav reads
   "&larr; Homepage" instead of "Bookshelf" at Sandy's request. Bump `VERSION`
-  in `sw.js` if icons/manifest change. `recipes/checklist.html` is just a
+  in `sw.js` if icons/manifest change. Since 2026-12-14 (Trenton) the list
+  is grouped by store section in walking order (Produce first, Other last,
+  checked items under "In the cart"). Each item's section is guessed from
+  the keyword lists in `WORDS` (longest match wins; "frozen"/"canned"
+  override); the "Move" chip lets you pick another, and that choice is
+  remembered per device in localStorage `sbp-shopping-sections`. Delete,
+  Clear checked and Clear all show a 7-second Undo toast.
+  `recipes/checklist.html` is just a
   redirect to it (the two recipe pages it came from were deleted).
 
 - **Stock Sim Bot &mdash; paper-money day trading** — `/stock-sim-bot/`, added
