@@ -214,3 +214,11 @@ Summarize the piece the way you would any finished long-read: the headline, the
 core finding, and the shape of the argument. Mention that the `.txt` is already
 saved under its SODA-ready name — she can grab it and drop it straight into
 `new_chapters` with no renaming.
+
+## Image slots for Muse (owner rule, 2026-12-13)
+Sandy makes the photos in Muse. In every article, add a couple (usually 2) image slots at natural breaks, each a plain description of the photo it should be, no generated image:
+```html
+      <!-- IMAGE SLOT: replace this div with <img class="header-img" src="images/..." alt="..."> -->
+      <div class="img-slot"><strong>Image for Muse</strong>What the photo should show. No real people's faces.</div>
+```
+The `.img-slot` style is in the template. The .txt converter ignores these divs.
