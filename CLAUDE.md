@@ -155,6 +155,31 @@ Match this system for any new page added to the shelf, whether it lives in this 
 
 ---
 
+## Shared site header (added 2026-12-14)
+
+Every shelf page carries ONE shared header (Trenton's face lift): a house
+icon + HOME button (no SBP monogram, he didn't like it), pills Bookshelf /
+Books / Blog / Podcast / AI Tools, and a gold MENU button that opens a
+grouped menu (Read / Blog & News / Tools & Apps / Play, plus a "this page"
+group holding the page's own old nav links). On phones (<=860px) the pills
+hide and a full-screen menu opens instead.
+- Styles and behaviour live once in `/site-nav.css` and `/site-nav.js`
+  (root-relative, so the other repos on this domain use the same files).
+- The markup in each page sits between `<!-- sbp-header -->` and
+  `<!-- /sbp-header -->`; classes are all `sbp-`, the wrapper is
+  `div#sbp-hdr` (not `<nav>`, so page CSS can't clash).
+- Applied to this repo, original-bug-book, beyond-ice-and-steam and
+  ai-tools-directory, and to the article templates in `.claude/skills/*/references/`,
+  so new briefs/deep dives/Tennessee Today get it automatically.
+- Left alone on purpose: pinball, transcribe, shopping, editor, claude-talk,
+  lab-*, conpals, dashcam report, redirects.
+- `reader.js` puts its listen bar right under `#sbp-hdr` and sticks it below it;
+  ai-tools `script.js` offsets its category bar by `#sbp-hdr`.
+- To add a link to the menu, edit the header block in every page (it is static
+  HTML). Keep the menu links in sync across pages.
+
+---
+
 ## reader.js
 
 `reader.js` at repo root is the single shared Web Speech API chapter reader
