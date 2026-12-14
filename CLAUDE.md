@@ -98,6 +98,15 @@ books live in their own repos; some live as folders inside this repo.
   Aggressive presets, a Real history test tab (7d 1-min or 60d 5-min replay)
   and a settings finder with a 70/30 train/unseen-days split. The
   history-test screenshot uses sample data and its caption says so.
+  v2.1 (2026-12-13) added self-updating: installed bots fetch
+  `stock-sim-bot/app/version.json` and, if newer, download the files it
+  lists (only `stock_sim_bot.py` and `README.txt` are allowed), verify each
+  SHA-256, keep `.bak` copies, swap them in, and relaunch with `--resume`.
+  **To ship a new version:** bump `VERSION` in the script, then run
+  `python stock-sim-bot/release.py <py> <README> <bat> "notes"`, which
+  refreshes `app/`, `version.json` and `StockSimBot.zip`; then push.
+  Never hand-edit `app/` without re-running release.py, or the fingerprints
+  won't match and every bot will refuse the update.
 
 **Not linked anywhere (test page):**
 - **Podcast to Transcript** — `/transcribe/index.html`, added 2026-11-23.

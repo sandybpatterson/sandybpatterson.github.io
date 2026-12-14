@@ -1,0 +1,8 @@
+{
+  "version": "2.1",
+  "notes": "Adds automatic updates (Settings > Updates).",
+  "files": {
+    "stock_sim_bot.py": "57fd4f7eff5a444c5b3554f7f9e21bbba880236ef5162a8dee16a697a65e2b07",
+    "README.txt": "b83e52dafce851278a52da7ee666aa64b156b7513b7bf7a4b458e2fd151615a6"
+  }
+}
