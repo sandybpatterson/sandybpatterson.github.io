@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="book-title" content="Wetwear Deep Dive">
+<title>Retracted, Deleted, Repeated: RFK Jr.&#39;s Evidence Problem — Wetwear Deep Dive</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0a0a0a;
+    color: #e8e8e8;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.06rem;
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  a { color: #c9a84c; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 40px;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #1e1e1e;
+  }
+  .nav-brand {
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #c9a84c;
+  }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links a {
+    font-family: 'Courier New', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #888;
+    padding: 5px 14px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .nav-links a:hover { color: #c9a84c; border-color: #c9a84c44; text-decoration: none; }
+
+  .masthead-strip {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 28px 0;
+    text-align: center;
+  }
+  .masthead-strip .name {
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.08em;
+    color: #f4f0e6;
+  }
+  .masthead-strip hr {
+    border: none;
+    border-top: 3px double #c9a84c;
+    margin: 12px 0 0;
+  }
+
+  .page { max-width: 680px; margin: 0 auto; padding: 36px 28px 100px; }
+
+  .headline {
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    font-weight: 700;
+    color: #f0f0f0;
+    line-height: 1.15;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .deck {
+    font-style: italic;
+    font-size: 1.1rem;
+    color: #999;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+  .byline {
+    font-family: 'Courier New', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #888;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  hr.divider { border: none; border-top: 1px solid #1e1e1e; margin: 32px 0; }
+
+  .section-label {
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #c9a84c;
+    border-top: 1px solid #1e1e1e;
+    padding-top: 1.8rem;
+    margin: 2.4rem 0 1.1rem;
+  }
+  .section-label:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+  .article-body p { margin: 0 0 1.2rem; text-align: justify; hyphens: auto; }
+  .article-body p.drop-cap { text-indent: 0; }
+  .article-body p.drop-cap::first-letter {
+    font-family: Georgia, serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    float: left;
+    line-height: 0.8;
+    margin-right: 0.08em;
+    margin-top: 0.1em;
+    color: #c9a84c;
+  }
+
+  .sources-list {
+    list-style: none;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    line-height: 2.1;
+    color: #888;
+  }
+  .sources-list a { color: #a89358; }
+
+  .closing {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #1a1a1a;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: #888;
+    text-align: center;
+  }
+  .author {
+    font-family: 'Courier New', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-align: center;
+    margin-top: 0.6rem;
+    text-transform: uppercase;
+  }
+
+  footer {
+    border-top: 1px solid #1a1a1a;
+    padding: 28px 24px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: #333;
+    text-transform: uppercase;
+  }
+</style>
+<link rel="stylesheet" href="/site-nav.css">
+<script src="/site-nav.js" defer></script>
+</head>
+<body>
+
+  <!-- sbp-header -->
+<div class="sbp-hdr" id="sbp-hdr" role="banner"><div class="sbp-row"><a class="sbp-home" href="https://sandybpatterson.github.io/bookshelf.html" aria-label="Home"><span class="sbp-home-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span><span class="sbp-home-txt">Home</span></a><div class="sbp-pills" role="navigation" aria-label="Main"><a class="sbp-pill" href="https://sandybpatterson.github.io/bookshelf.html">Bookshelf</a><a class="sbp-pill" href="https://sandybpatterson.github.io/bookshelf.html#shelf">Books</a><a class="sbp-pill" href="https://sandybpatterson.github.io/ai-news/" aria-current="page">Blog</a><a class="sbp-pill" href="https://sandybpatterson.github.io/ai-news/wetwear/podcast.html">Podcast</a><a class="sbp-pill" href="https://sandybpatterson.github.io/ai-tools-directory/">AI Tools</a></div><button class="sbp-menu-btn" type="button" aria-expanded="false" aria-controls="sbp-menu" aria-label="Open the menu"><svg class="sbp-burger" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="sbp-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="sbp-mtxt">Menu</span></button></div><div class="sbp-menu" id="sbp-menu" hidden><div class="sbp-menu-in" role="navigation" aria-label="Everything on the site"><div class="sbp-chips"><a class="sbp-chip" href="https://sandybpatterson.github.io/bookshelf.html">Bookshelf</a><a class="sbp-chip" href="https://sandybpatterson.github.io/ai-news/" aria-current="page">Blog</a><a class="sbp-chip" href="https://sandybpatterson.github.io/ai-news/wetwear/podcast.html">Podcast</a><a class="sbp-chip" href="https://sandybpatterson.github.io/ai-tools-directory/">AI Tools</a></div><div class="sbp-grp"><div class="sbp-grp-h">Read</div><a class="sbp-mlink" href="https://sandybpatterson.github.io/original-bug-book/">The Original Bug</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/beyond-ice-and-steam/">Beyond Ice and Steam</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/dead-men-on-thrones/">Dead Men on Thrones</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/stories/">Stories from Winchester</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/arden-remembers/">Arden Remembers</a></div><div class="sbp-grp"><div class="sbp-grp-h">Blog &amp; News</div><a class="sbp-mlink" href="https://sandybpatterson.github.io/ai-news/">Sandy's Blog</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/ai-news/wetwear/">Wetwear issues</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/ai-news/tennessee-today/">Tennessee Today</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/ai-news/wetwear/podcast.html">Wetwear podcast</a></div><div class="sbp-grp"><div class="sbp-grp-h">Tools &amp; Apps</div><a class="sbp-mlink" href="https://sandybpatterson.github.io/ai-tools-directory/">AI Tools Directory</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/soda/">SODA<small>Free podcast tool</small></a><a class="sbp-mlink" href="https://sandybpatterson.github.io/transcriber/">Transcriber</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/stock-sim-bot/">Stock Sim Bot</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/food-street-bot/">AutoFoodStreet</a><a class="sbp-mlink" href="https://sandybpatterson.github.io/shopping/">Shopping List</a></div></div></div></div>
+<!-- /sbp-header -->
+
+  <div class="masthead-strip">
+    <div class="name">Wetwear Deep Dive</div>
+    <hr>
+  </div>
+
+  <article class="page">
+
+    <h1 class="headline">Retracted, Deleted, Repeated: RFK Jr.&#39;s Evidence Problem</h1>
+    <img class="header-img" src="images/deep-dive-rfk-jr-evidence-problem-header.jpg" alt="An illustration of a research paper stamped RETRACTED beside a web page titled Safety with most of its lines struck out">
+    <p class="deck">A retracted autism statistic, a CDC page stripped of its studies, and denials of statements on tape add up to one pattern, while measles spreads again.</p>
+    <p class="byline">Sandy B. Patterson &middot; December 13, 2026</p>
+
+    <hr class="divider">
+
+    <div class="article-body">
+
+      <p class="section-label">The Number</p>
+
+      <p class="drop-cap">Health Secretary Robert F. Kennedy Jr. once told a Senate committee that "Black boys who got the vaccine on time had a 260% greater chance of getting an autism diagnosis." It is a precise number, and precise numbers sound like science. This one came from a 2014 reanalysis of CDC data that was retracted the same year it was published. As CBS News chief medical correspondent Dr. Jon LaPook put it, the claim leaned on a "discredited, retracted 2014 paper" while ignoring the safety record of billions of vaccine doses. A retraction is the scientific record's way of saying a finding should not be used. Kennedy used it anyway, in front of the Senate, as the head of the nation's health department.</p>
+
+      <p>The weight of the evidence runs the other way, and it is not close. A World Health Organization review of 31 studies concluded plainly: "Childhood vaccines do not cause autism." The 1998 paper that started the vaccine and autism scare was itself retracted. When a public official reaches past that record for a statistic the journal itself pulled, the problem is not that he asked a hard question. The problem is the answer he chose.</p>
+
+      <p class="section-label">The Deleted Evidence</p>
+
+      <p>The second move is quieter: take the evidence off the page. In a September 23, 2026 update, the CDC rewrote its guidance on COVID-19 vaccination during pregnancy, according to a December 2 analysis by NewsGuard. The old page said vaccination in pregnancy had not been linked to increased health risks, and that studies found no higher risk of miscarriage, preterm birth, stillbirth or birth defects. It cited eight peer-reviewed studies, including a 2024 BMJ review covering 1.8 million women and a 2022 Nature Communications study of 117,000 pregnancies.</p>
+
+      <p>The new page cites none of them. It now says, drawing on the FDA package inserts, that the risks to pregnant and breastfeeding women and their babies "remain unknown." That phrase is not a lie, exactly. The package inserts do say the data are limited, because pregnant women were left out of the early trials. But "we lacked data in 2020" and "the risks remain unknown in 2026" are different claims, and the eight studies that filled the gap are the difference. The CDC did not answer NewsGuard's two emails and a phone call about the change. The Society for Maternal-Fetal Medicine criticized the new language, and Canada's public health agency still says mRNA COVID-19 vaccination is safe and effective at any stage of pregnancy.</p>
+
+      <p>It is not the first page to change. In November 2025, the CDC replaced its statement that studies show no link between vaccines and autism with one saying the claim that vaccines do not cause autism is not "evidence-based." Kennedy told The New York Times that he directed that change. A retracted number gets repeated; a pile of published studies gets removed. Both moves push the public record in the same direction.</p>
+
+      <p class="section-label">The Denials</p>
+
+      <p>The third move is to deny saying the thing. At his January 2025 confirmation hearing before the Senate Finance Committee, Kennedy disputed several of his own past statements, and CNN checked them against the record. He said, "I don't believe that I ever compared the CDC to Nazi death camps." A 2013 recording has him saying, "To me, this is like Nazi death camps." When Sen. Ron Wyden quoted him on vaccines, Kennedy said the quote had been debunked and that he had been cut off. In the 2023 Lex Fridman interview, he had said, "There's no vaccine that is, you know, safe and effective," and the video shows he finished the sentence.</p>
+
+      <p>To be fair to him, CNN found one denial accurate, and Kennedy's public line on measles today is better than his old one. He has told CBS that he recommends the MMR vaccine, and he says the country is committed to regaining its measles elimination status. But in the same breath he says his department is "studying the factors that may contribute to autism, including vaccines." That keeps a settled question open on purpose, and it leaves parents hearing two messages at once.</p>
+
+      <p class="section-label">The Cost</p>
+
+      <p>This is not an argument about tone. The United States lost its measles elimination status in November, which means the virus is spreading here on its own again. CDC figures reported by Newsweek on December 8 counted nearly 7,000 measles cases and 775 hospitalizations this year, with Pennsylvania and Wisconsin hit hardest. Lancaster County, Pennsylvania, is now the center of the nation's largest outbreak. Measles spreads where vaccination rates slip, and vaccination rates slip when trust does.</p>
+
+      <p>Many things drove this resurgence, and Kennedy did not invent vaccine hesitancy. But a health secretary's job is to make the evidence easier to find, not harder. Repeating a retracted statistic, removing published studies from a government page, and denying statements that are on tape all do the same thing: they make the record less reliable at the exact moment people need it. Questioning science is how science works. Subtracting it is something else.</p>
+
+      <p class="section-label">Sources</p>
+
+      <ul class="sources-list">
+        <li><a href="https://www.aol.com/articles/rfk-jr-rhetoric-expanding-measles-152527000.html">CBS News, via AOL — RFK Jr.'s rhetoric and the expanding measles outbreak</a></li>
+        <li><a href="https://www.newsguardrealitycheck.com/p/the-cdcs-vaccine-backtrack">NewsGuard Reality Check — The CDC's Vaccine Backtrack</a></li>
+        <li><a href="https://geneticliteracyproject.org/2026/12/11/from-safe-to-unknown-rfk-jr-cdc-quietly-changed-its-webpage-that-had-confirmed-the-safety-of-covid-vaccines-during-pregnancy/">Genetic Literacy Project — From safe to unknown: CDC quietly changed its webpage on COVID vaccines during pregnancy</a></li>
+        <li><a href="https://www.yahoo.com/news/fact-check-rfk-jr-denied-185537124.html">CNN, via Yahoo News — Fact check: RFK Jr. denied saying things he did say</a></li>
+        <li><a href="https://thehill.com/policy/healthcare/6266241-rfk-jr-reiterates-measles-elimination/">The Hill — RFK Jr. reiterates commitment to regaining measles elimination</a></li>
+        <li><a href="https://www.yahoo.com/news/us/articles/rfk-jr-praises-cdc-measles-183914126.html">Newsweek, via Yahoo News — RFK Jr. praises CDC on measles as cases climb</a></li>
+      </ul>
+
+    </div>
+
+    <div class="closing"><em>Wetwear Deep Dive</em></div>
+    <div class="author">Sandy B. Patterson</div>
+
+  </article>
+
+  <footer>&copy; Sandy B. Patterson</footer>
+
+  <script src="../../reader.js"></script>
+
+</body>
+</html>
