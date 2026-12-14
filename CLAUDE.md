@@ -320,6 +320,12 @@ Rules for the Issues list:
 - The AI-disclosure/accuracy note lives once, at the bottom of `index.html`
   only — not repeated on every issue page.
 
+**Pictures in the lists (2026-12-14, Trenton):** `ai-news/row-images.js`
+(loaded on `ai-news/index.html`, `wetwear/index.html`,
+`tennessee-today/index.html`) fetches each row's article when it scrolls
+near and shows the article's first picture under the row. Nothing to do per
+post: an article with a header image gets a picture in the list by itself.
+
 **Standing rules from Sandy (2026-11-25):**
 - **Dating:** A post gets the date it was WRITTEN on, even if published the next day. Never backfill a missed date. Don't write for tomorrow until after 10 pm Central; if published after 10 pm Central it can take tomorrow's date.
 - **AI-suspect sources:** A story from a source suspected of being AI-generated needs TWO more credible, well-known sources confirming parts of it before it counts as accurate.
