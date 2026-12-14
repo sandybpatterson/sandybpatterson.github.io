@@ -370,13 +370,48 @@
       text-transform: uppercase;
     }
 
+
+    /* Mock-up touches (12/14): section labels, a latest-post card, the
+       book's name and one line under each cover, app tiles with a subtitle. */
+    .section-head {
+      font-family: 'Courier New', monospace; font-weight: normal;
+      font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: #c9a84c; text-align: center; margin: 0 0 28px;
+    }
+    .latest-card {
+      display: block; width: 100%; max-width: 420px; margin-top: 28px;
+      border: 1px solid #2a2925; border-radius: 16px; padding: 18px 22px;
+      background: #121211; color: #e8e8e8; text-align: left;
+      transition: border-color 0.2s ease;
+    }
+    .latest-card:hover { text-decoration: none; border-color: #c9a84c88; }
+    .latest-eyebrow { display: block; font-family: 'Courier New', monospace; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: #c9a84c; }
+    .latest-title { display: block; font-size: 1.15rem; line-height: 1.35; margin: 8px 0 6px; }
+    .latest-date { display: block; font-size: 0.85rem; color: #999; }
+    .hero { padding-bottom: 56px; }
+    .sbp-summary { display: none !important; }
+    .sbp-name { margin-top: 1rem; font-size: 1.1rem; color: #e8e8e8; text-align: center; transition: color 0.15s; }
+    .sbp-blurb { margin-top: 4px; font-size: 0.85rem; line-height: 1.45; color: #999; text-align: center; max-width: 260px; }
+    .sbp-book:hover { text-decoration: none; }
+    .sbp-book:hover .sbp-name { color: #c9a84c; }
+    .tiles-head { margin: 8px 0 4px; }
+    .link-btn {
+      padding: 14px 18px; min-height: 76px; display: flex; flex-direction: column;
+      align-items: flex-start; justify-content: center; text-align: left;
+      border: 1px solid #2a2925; border-radius: 12px; background: #121211;
+      text-transform: none; letter-spacing: 0; font-family: Georgia, 'Times New Roman', serif;
+    }
+    .link-btn:hover { background: #121211; border-color: #c9a84c; }
+    .lb-name { font-size: 1rem; color: #e8e8e8; }
+    .lb-sub { font-size: 0.8rem; color: #999; margin-top: 4px; }
+    .link-btn:hover .lb-name { color: #c9a84c; }
+
     /* Desktop: use the wide screen. Four covers on one shelf, and the
        podcast card beside a two-column grid of buttons, instead of one
        long phone-style column. Phones keep the single column. */
     @media (min-width: 960px) {
       .shelf-wrap { max-width: 1240px; }
       .sbp-shelf { flex-wrap: nowrap; gap: 2rem; }
-      .sbp-cover { width: 230px; }
       .sbp-shelf-floor, .sbp-shelf-shadow { max-width: 1160px; }
       .link-tree {
         max-width: 1040px;
@@ -386,8 +421,20 @@
         gap: 14px 18px;
         align-items: start;
       }
-      .link-cover { grid-row: span 4; }
-      .link-btn { padding: 12px 18px; min-height: 64px; display: flex; align-items: center; justify-content: center; align-self: center; }
+      .link-cover { grid-row: span 5; }
+      .hero {
+        max-width: 1160px; flex-direction: row; align-items: flex-end;
+        justify-content: space-between; gap: 48px; text-align: left; padding: 72px 28px 56px;
+      }
+      .hero h1 { font-size: 4rem; }
+      .hero .subtitle { margin-bottom: 0; }
+      .latest-card { margin-top: 0; flex: 0 1 420px; }
+      .section-head { max-width: 1160px; margin: 0 auto 32px; padding: 0 28px; text-align: left; }
+      .hero + .section-head { border-top: 1px solid #c9a84c44; padding-top: 36px; }
+      .sbp-cover { width: 240px; }
+      .sbp-shelf { align-items: flex-start; }
+      .shelf-wrap { padding-bottom: 64px; }
+      .link-tree .tiles-head { grid-column: 2 / 4; max-width: none; margin: 0; padding: 0; text-align: left; align-self: end; }
     }
   </style>
 <link rel="stylesheet" href="/site-nav.css">
@@ -400,11 +447,19 @@
 <!-- /sbp-header -->
 
   <div class="hero">
-    <p class="eyebrow">Author</p>
-    <h1>Sandy B. Patterson</h1>
-    <p class="subtitle">Science, History &amp; What the Evidence Actually Says</p>
-    <div class="divider"></div>
+    <div class="hero-main">
+      <p class="eyebrow">Author &middot; Podcaster &middot; Tinkerer</p>
+      <h1>Sandy B. Patterson</h1>
+      <p class="subtitle">Science, History &amp; What the Evidence Actually Says</p>
+    </div>
+    <a class="latest-card" id="latest-card" href="https://sandybpatterson.github.io/ai-news/">
+      <span class="latest-eyebrow">Latest on the blog</span>
+      <span class="latest-title" id="latest-title">Sandy's Blog</span>
+      <span class="latest-date" id="latest-date">Read &rarr;</span>
+    </a>
   </div>
+
+  <h2 class="section-head">The Shelf</h2>
 
   <div class="shelf-wrap">
     <div class="sbp-shelf" id="shelf">
@@ -416,7 +471,8 @@
           <div class="sbp-summary-title">Sandy's Blog</div>
           <p>Thoughts, adventures, and everyday musings, plus every Wetwear daily brief and Deep Dive, newest first.</p>
         </div>
-        <div class="sbp-label">Read Now</div>
+        <div class="sbp-name">Sandy&#39;s Blog</div>
+        <div class="sbp-blurb">Thoughts, adventures, and daily briefs.</div>
       </a>
       <a href="https://sandybpatterson.github.io/original-bug-book/" class="sbp-book">
         <div class="sbp-cover sbp-img-cover">
@@ -426,7 +482,8 @@
           <div class="sbp-summary-title">The Original Bug</div>
           <p>Ask an AI if you're right about something you're actually wrong about. It'll probably agree anyway — researchers found AI validates users 49% more than humans do. Same flattery reflex as your own brain, just amplified.</p>
         </div>
-        <div class="sbp-label">Read Now</div>
+        <div class="sbp-name">The Original Bug</div>
+        <div class="sbp-blurb">Every AI flaw has a human twin.</div>
       </a>
       <a href="https://sandybpatterson.github.io/beyond-ice-and-steam/" class="sbp-book">
         <div class="sbp-cover sbp-img-cover">
@@ -436,7 +493,8 @@
           <div class="sbp-summary-title">Beyond Ice and Steam</div>
           <p>Why don't your joints squeak, and why does your soda always fizz from the exact same spot in the glass? A confirmed, contested phenomenon in ordinary water — and the wellness industry that turned it into a $2,500 water filter.</p>
         </div>
-        <div class="sbp-label">Read Now</div>
+        <div class="sbp-name">Beyond Ice and Steam</div>
+        <div class="sbp-blurb">Why don&#39;t your joints squeak?</div>
       </a>
       <a href="https://sandybpatterson.github.io/dead-men-on-thrones/" class="sbp-book">
         <div class="sbp-cover sbp-img-cover">
@@ -446,7 +504,8 @@
           <div class="sbp-summary-title">Dead Men on Thrones</div>
           <p>A history of what institutional power does to religious faith — a nine-months-dead pope put on trial by his own successor, councils going to war over a single Greek letter, and two thousand years of politics dressed up as theology.</p>
         </div>
-        <div class="sbp-label">Read Now</div>
+        <div class="sbp-name">Dead Men on Thrones</div>
+        <div class="sbp-blurb">What institutional power does to faith.</div>
       </a>
     </div>
     <div class="sbp-shelf-floor"></div>
@@ -459,16 +518,33 @@
            alt="Wetwear: Biology Corrected, the podcast" />
       <span class="link-cover-label">Listen to Wetwear</span>
     </a>
-    <a href="https://sandybpatterson.github.io/soda/" class="link-btn">SODA &mdash; free podcast tool</a>
-    <a href="https://sandybpatterson.github.io/food-street-bot/" class="link-btn">AutoFoodStreet &mdash; Food Street bot</a>
-    <a href="https://sandybpatterson.github.io/transcriber/" class="link-btn">Transcriber &mdash; video to transcript, free and offline</a>
-    <a href="https://sandybpatterson.github.io/stories/" class="link-btn">Stories from Winchester</a>
-    <a href="https://sandybpatterson.github.io/arden-remembers/" class="link-btn">Arden Remembers</a>
-    <a href="https://sandybpatterson.github.io/shopping/" class="link-btn">Shopping List &mdash; ad-free app</a>
-    <a href="https://sandybpatterson.github.io/stock-sim-bot/" class="link-btn">Stock Sim Bot &mdash; paper-money day trading</a>
+    <h2 class="section-head tiles-head">Apps, Tools &amp; Stories</h2>
+    <a href="https://sandybpatterson.github.io/soda/" class="link-btn"><span class="lb-name">SODA</span><span class="lb-sub">Free podcast tool</span></a>
+    <a href="https://sandybpatterson.github.io/food-street-bot/" class="link-btn"><span class="lb-name">AutoFoodStreet</span><span class="lb-sub">Food Street bot</span></a>
+    <a href="https://sandybpatterson.github.io/transcriber/" class="link-btn"><span class="lb-name">Transcriber</span><span class="lb-sub">Video to transcript, free and offline</span></a>
+    <a href="https://sandybpatterson.github.io/stories/" class="link-btn"><span class="lb-name">Stories from Winchester</span><span class="lb-sub">Short stories</span></a>
+    <a href="https://sandybpatterson.github.io/arden-remembers/" class="link-btn"><span class="lb-name">Arden Remembers</span><span class="lb-sub">A novel, coming soon</span></a>
+    <a href="https://sandybpatterson.github.io/shopping/" class="link-btn"><span class="lb-name">Shopping List</span><span class="lb-sub">Ad-free app</span></a>
+    <a href="https://sandybpatterson.github.io/stock-sim-bot/" class="link-btn"><span class="lb-name">Stock Sim Bot</span><span class="lb-sub">Paper-money day trading</span></a>
   </div>
 
   <footer>&copy; Sandy B. Patterson</footer>
+
+  <script>
+  /* Fill the "latest" card from the newest row on the blog's own list. */
+  fetch('/ai-news/index.html').then(function (r) { return r.text(); }).then(function (t) {
+    var d = new DOMParser().parseFromString(t, 'text/html');
+    var row = d.querySelector('.archive-wrap .issue-row');
+    if (!row) return;
+    var title = row.querySelector('.issue-title');
+    var ex = row.querySelector('.issue-excerpt');
+    var card = document.getElementById('latest-card');
+    card.href = row.getAttribute('href');
+    if (title) document.getElementById('latest-title').textContent = title.textContent.trim();
+    var date = ex ? ex.textContent.split('\u2014')[0].trim() : '';
+    document.getElementById('latest-date').textContent = (date ? date + ' \u00b7 ' : '') + 'Read \u2192';
+  }).catch(function () {});
+  </script>
 
 </body>
 </html>
