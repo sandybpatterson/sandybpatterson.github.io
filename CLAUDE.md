@@ -33,7 +33,7 @@ books live in their own repos; some live as folders inside this repo.
 - **SODA — free podcast tool** — links to `/soda/`
 - **AutoFoodStreet — Food Street bot** — links to `/food-street-bot/` (added 2026-11-23: page + `AutoFoodStreet.zip` test build, built from the private `afsd` repo; rebuild the zip from there when the bot changes)
 - **Stories from Winchester** — lives here, in `/stories/`
-- **Arden Remembers** — lives here, in `/arden-remembers/` (empty template — see below)
+- **The Haunting** (was "Arden Remembers") — lives here, in `/arden-remembers/` (empty template — see below)
 - **Cyber City Pinball** — removed 2026-12-14 (Trenton: unlinked, then the game files deleted). Don't bring it back unless asked.
 
 - **Shopping List &mdash; ad-free app** — `/shopping/index.html`, added
@@ -192,7 +192,9 @@ pull-quote classes as documented in its comments.
 
 ---
 
-## Arden Remembers (`/arden-remembers/`)
+## The Haunting (`/arden-remembers/`)
+
+**Renamed 2026-12-14** from "Arden Remembers" to "The Haunting" (Trenton). Every page title, the bookshelf button and the shared header menu say The Haunting now (also in original-bug-book, beyond-ice-and-steam, ai-tools-directory). The folder stays `/arden-remembers/` so old links keep working. It is a murder mystery with a haunting; the story so far lives in a chat in another project that Trenton will paste. Plan the murder backwards (Agatha Christie style: solution first, then clues and red herrings) and get his OK before writing chapters.
 
 **Status: brand new, empty template. No premise, no chapters written yet.**
 
