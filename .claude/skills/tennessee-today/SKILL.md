@@ -69,7 +69,8 @@ Where a story is still developing, prefer the most recent numbers over ones alre
 Tennessee Today leads with the hard news and closes with something palatable. Write in full narrative prose throughout — this is a long-form digest, not a bullet-point roundup:
 
 - **The Big Story**: the single most significant Tennessee story of the day, good or bad. One to six paragraphs, the longest piece in the article, covering the key facts, numbers, context, and why it matters. It can come from any topic area; use judgment about real-world impact and newsworthiness rather than defaulting to whichever area feels most "big story shaped."
-- **The Sticks**: the hard news, one to two paragraphs per story. Topic areas: current events, politics and political quotes, bills, infrastructure issues, pollution and green energy, misinformation, human rights, ranked choice voting, corruption, politicians lying. One standing feature belongs here when the day's news supports it:
+- **Never label any section "The Sticks"** (owner rule, 2026-12-13). The hard-news section is "Across Tennessee".
+- **Across Tennessee**: the hard news, one to two paragraphs per story. Topic areas: current events, politics and political quotes, bills, infrastructure issues, pollution and green energy, misinformation, human rights, ranked choice voting, corruption, politicians lying. One standing feature belongs here when the day's news supports it:
   - **Bill Watch**: one bill in the General Assembly — what it does, who it affects, and where it stands.
   Skip a topic entirely if nothing notable turned up. Don't pad it out to hit a quota.
 - **Good News**: good news stories, one to two paragraphs each, closing the piece on something palatable. Genuinely positive Tennessee stories: a recovery, a win, a rescue, a milestone, a neighbor doing something remarkable. Tennessee history can appear here when there's a good one, but it is not a daily fixture — Sandy does not want an "on this day" item every day. If nothing legitimately positive turned up, say so in a single honest sentence rather than stretching a neutral story into good news.
@@ -142,3 +143,12 @@ Confirm the push actually landed (`git log --oneline -1 origin/main` after fetch
 ## When you're done
 
 Summarize the article for the user the way you would any finished piece of writing: the headline, what the Big Story was, and a quick list of what else got covered. They may want to sanity-check a stat or ask for a different lead story before it's considered final — a push is easy to follow up with another commit, so don't treat this as unfixable once it's live.
+
+## Image slots for Muse (owner rule, 2026-12-13)
+Sandy makes the photos in Muse. In every article, add a couple (usually 2) image slots at natural breaks. Each is an HTML COMMENT, so readers never see it, holding a plain description of the photo:
+```html
+      <!-- IMAGE FOR MUSE: What the photo should show. No real people's faces.
+           When the photo is ready, replace this comment with:
+           <img class="header-img" src="images/FILE.jpg" alt="What the photo should show. No real people's faces."> -->
+```
+When the photo is added, the description becomes the image's alt text (accessibility). Find slots with: grep -n "IMAGE FOR MUSE".

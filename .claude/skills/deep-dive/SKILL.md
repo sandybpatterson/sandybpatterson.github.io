@@ -214,3 +214,12 @@ Summarize the piece the way you would any finished long-read: the headline, the
 core finding, and the shape of the argument. Mention that the `.txt` is already
 saved under its SODA-ready name — she can grab it and drop it straight into
 `new_chapters` with no renaming.
+
+## Image slots for Muse (owner rule, 2026-12-13)
+Sandy makes the photos in Muse. In every article, add a couple (usually 2) image slots at natural breaks. Each is an HTML COMMENT, so readers never see it, holding a plain description of the photo:
+```html
+      <!-- IMAGE FOR MUSE: What the photo should show. No real people's faces.
+           When the photo is ready, replace this comment with:
+           <img class="header-img" src="images/FILE.jpg" alt="What the photo should show. No real people's faces."> -->
+```
+When the photo is added, the description becomes the image's alt text (accessibility). Find slots with: grep -n "IMAGE FOR MUSE".
