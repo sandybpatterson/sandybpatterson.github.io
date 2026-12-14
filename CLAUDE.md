@@ -91,24 +91,16 @@ books live in their own repos; some live as folders inside this repo.
   (`stock_sim_bot.py`, `run_bot.bat`, `README.txt`) + screenshot in
   `stock-sim-bot/images/`. A Python/tkinter window that day-trades a fake
   $10,000 (fake market or real Yahoo prices), charging spread, slippage, SEC
-  fee and FINRA TAF, scored against holding the index. Source of truth is
-  meant to move to its own repo (not created yet); until then rebuild the
-  zip from the files in it. v2.0 (2026-12-13) added a first-run setup
-  guide (one-click yfinance install), a Settings tab with Careful / Normal /
-  Aggressive presets, a Real history test tab (7d 1-min or 60d 5-min replay)
-  and a settings finder with a 70/30 train/unseen-days split. The
-  history-test screenshot uses sample data and its caption says so.
-  v2.1 (2026-12-13) added self-updating: installed bots fetch
-  `stock-sim-bot/app/version.json` and, if newer, download the files it
-  lists (only `stock_sim_bot.py` and `README.txt` are allowed), verify each
-  SHA-256, keep `.bak` copies, swap them in, and relaunch with `--resume`.
-  **To ship a new version:** bump `VERSION` in the script, then run
-  `python stock-sim-bot/release.py <py> <README> <bat> "notes"`, which
-  refreshes `app/`, `version.json` and `StockSimBot.zip`; then push.
-  Never hand-edit `app/` without re-running release.py, or the fingerprints
-  won't match and every bot will refuse the update.
-  Full developer notes, code map, testing approach and known gaps:
-  `stock-sim-bot/DEVNOTES.md`. Read it before changing the bot.
+  fee and FINRA TAF, scored against holding the index. **Source moved
+  2026-12-14 to the private repo `sandybpatterson/stock-sim-bot`** (its own
+  CLAUDE.md and DEVNOTES.md have the code map and release steps). This folder
+  keeps only the page, zip, screenshots and `app/`, which installed bots
+  (v2.1+) auto-update from with SHA-256 checks. **To ship:** in the
+  stock-sim-bot repo bump `VERSION`, run `--test`, then
+  `python release.py --site <this checkout> "notes"`, update the version on
+  `stock-sim-bot/index.html`, and push both repos. Never hand-edit `app/`
+  or the zip. The history-test screenshot uses sample data and its caption
+  says so.
 
 **Not linked anywhere (test page):**
 - **Podcast to Transcript** — `/transcribe/index.html`, added 2026-11-23.
