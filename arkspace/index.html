@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Ark Space — early access</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0c0f;color:#ece9e2;font-family:Verdana,Geneva,Tahoma,sans-serif;font-size:14px;line-height:1.55}
+.topbar{background:#101016;border-bottom:3px solid #e3ac1e;padding:10px 18px}
+.brand{font-size:26px;font-weight:bold}.brand span{color:#e3ac1e}.brand small{display:block;font-size:10px;letter-spacing:2px;color:#a7a39a}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;max-width:1060px;margin:0 auto;padding:16px 14px 48px;align-items:start}
+.sidebar{background:#17171f;border:1px solid #2c2c38;padding:14px;display:grid;gap:6px}
+.sidebar a{display:block;border:1px solid #2c2c38;color:#a7a39a;padding:9px 14px;border-radius:4px;font-weight:bold;font-size:13px;text-decoration:none}
+.sidebar a.active{background:#e3ac1e;color:#161200;border-color:#e3ac1e}
+.panel{background:#1b1b23;border:1px solid #2c2c38;padding:14px;margin-bottom:16px}
+.panel h2{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#e3ac1e;border-bottom:1px solid #2c2c38;padding-bottom:8px}
+label{display:block;margin:12px 0;font-size:12px;color:#a7a39a;font-weight:bold}
+input{width:100%;margin-top:5px;padding:9px 10px;background:#0c0c0f;color:#ece9e2;border:1px solid #2c2c38;border-radius:4px;min-height:38px}
+.btn{display:inline-block;margin-top:10px;padding:8px 16px;background:#e3ac1e;color:#161200;border:1px solid #e3ac1e;border-radius:4px;font-weight:bold;cursor:pointer;text-decoration:none;font-size:13px}
+.hint,.status{color:#a7a39a;font-size:12px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+</style></head><body>
+<header class="topbar"><div class="brand">ark<span>space</span><small>A PLACE FOR FRIENDS</small></div></header>
+<main class="layout">
+<aside class="sidebar">
+<a class="active" href="#about">Home</a><a href="#access">Request early access</a>
+<a id="signin-link" href="https://ark-space.afsd-trenton.workers.dev/auth/google">Sign in / Sign up</a>
+</aside>
+<div>
+<section class="panel" id="about"><h2>Ark Space</h2>
+<p id="invite-note"></p>
+<p>A MySpace-style home for our tribe: profile, Top 8, bulletins, flyers and screenshots. Invite-only while it grows.</p>
+<p>Approved already? Sign up with Google, then pick your username, display name and profile photo.</p>
+<a class="btn" id="signup-btn" href="https://ark-space.afsd-trenton.workers.dev/auth/google">Sign up with Google</a>
+</section>
+<section class="panel" id="access"><h2>Request early access</h2>
+<p>Submit your email for approval. Once it's added, you'll get a reply and can sign in with that Google account.</p>
+<form id="access-form"><label>Your email <input name="email" type="email" required maxlength="200" placeholder="you@example.com"></label>
+<button class="btn" type="submit">Request early access</button><p class="status" id="status"></p></form>
+</section>
+</div></main>
+<script>
+const WORKER="https://ark-space.afsd-trenton.workers.dev";
+const invite=new URLSearchParams(location.search).get("invite")||"";
+if(invite){
+  document.getElementById("invite-note").textContent="A friend invited you to Ark Space.";
+  // passthrough: visiting the invite link sets the invite cookie on the worker
+  document.getElementById("signup-btn").href=WORKER+"/invite/"+encodeURIComponent(invite);
+  document.getElementById("signin-link").href=WORKER+"/invite/"+encodeURIComponent(invite);
+  fetch(WORKER+"/api/invite/"+encodeURIComponent(invite)).then(r=>r.json()).then(d=>{
+    if(d.inviter)document.getElementById("invite-note").textContent=d.inviter.display_name+" (@"+d.inviter.username+") invited you to Ark Space.";
+  }).catch(()=>{});
+}
+document.getElementById("access-form").addEventListener("submit",async e=>{
+  e.preventDefault();const st=document.getElementById("status");st.textContent="Sending…";
+  try{
+    const r=await fetch(WORKER+"/api/access-request",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({email:e.target.email.value.trim(),invite_code:invite})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||"Request failed");
+    st.textContent=d.status==="approved"?"You're already approved — sign up with Google above.":"Request sent ✓ You'll get a reply once your email is added.";
+  }catch(err){st.textContent=err.message;}
+});
+</script></body></html>
