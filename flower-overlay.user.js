@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name Everyone Draw Flower Overlay Guide
 // @namespace sandys
-// @version 6.0
+// @version 7.0
 // @description Manual overlay designs for Trenton's flowers. You place every pixel yourself; no auto drawing.
 // @match https://everyonedraw.com/*
 // @grant none
@@ -104,12 +104,16 @@ const cv=document.createElement('canvas');
 Object.assign(cv.style,{position:'fixed',left:'0',top:'0',zIndex:999998,pointerEvents:'none',opacity:.55,imageRendering:'pixelated'});
 document.body.appendChild(cv);
 const bar=document.createElement('div');
-Object.assign(bar.style,{position:'fixed',left:'12px',bottom:'12px',zIndex:999999,background:'#121217',color:'#fff',border:'2px solid #e3ac1e',padding:'10px',font:'14px system-ui',maxWidth:'380px',lineHeight:'1.35'});
-bar.innerHTML=`<b>Flower overlay v6</b><div>Designs: <select id=fg-design></select></div><div id=fg-design-info></div><div id=fg-status></div><div id=fg-next style="font-size:17px"></div>
+Object.assign(bar.style,{position:'fixed',left:'12px',bottom:'12px',zIndex:999999,background:'#121217',color:'#fff',border:'2px solid #e3ac1e',padding:'12px',font:'15px system-ui',width:'min(400px,92vw)',maxWidth:'400px',lineHeight:'1.4',boxSizing:'border-box'});
+bar.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px;color:#e3ac1e">Flower overlay v7</b><button id=fg-min title="Minimize panel" style="background:#1a1a22;color:#fff;border:2px solid #e3ac1e;font-size:16px;padding:4px 12px;cursor:pointer">–</button></div>
+<div id=fg-body>
+<div style="margin:8px 0 4px;font-weight:bold;color:#e3ac1e">Designs</div>
+<select id=fg-design style="display:block;width:100%;box-sizing:border-box;background:#1a1a22;color:#ffffff;border:2px solid #e3ac1e;border-radius:0;font-size:18px;font-weight:bold;padding:10px;cursor:pointer"></select>
+<div id=fg-design-info style="margin-top:6px"></div><div id=fg-status></div><div id=fg-next style="font-size:17px"></div>
 <div id=fg-colors></div>
 Opacity <input id=fg-op type=range min=10 max=90 value=55>
 Timeout sec <input id=fg-wait type=number value=5 style="width:55px"><br>
-<button id=fg-done>Done (N)</button> <button id=fg-back>Back</button> <button id=fg-hide>Hide</button> <button id=fg-reset>Reset</button> <button id=fg-align>Align</button> <button id=fg-auto>Auto-align lines</button><br>
+<button id=fg-done>Done (N)</button> <button id=fg-back>Back</button> <button id=fg-hide style="font-weight:bold">Hide overlay (H)</button> <button id=fg-reset>Reset</button> <button id=fg-align>Align</button> <button id=fg-auto>Auto-align lines</button><br>
 <small>Flashing square = place that pixel yourself. Arrow = 1 cell. Shift+Arrow = 1 screen px fine tune. Auto-align lines fixes half-square offset.</small>
 <hr><b>Import photo</b><br>
 <small>Pick a photo, choose width in pixels, Convert. It becomes a design at lower pixel resolution, site colors only.</small><br>
@@ -118,7 +122,8 @@ Timeout sec <input id=fg-wait type=number value=5 style="width:55px"><br>
 Width <input id=fg-impw type=range min=24 max=160 value=72> <input id=fg-impwn type=number min=24 max=160 value=72 style="width:55px"> px<br>
 <label><input id=fg-skipdark type=checkbox> Skip dark/transparent background</label><br>
 <button id=fg-convert>Convert / Add design</button> <button id=fg-delimp>Delete imported design</button>
-<div id=fg-impstatus></div>`;
+<div id=fg-impstatus></div>
+</div>`;
 document.body.appendChild(bar);
 const $=id=>bar.querySelector('#'+id);
 // fallback color buttons (used only if .swatch.active not found)
@@ -128,7 +133,7 @@ function buildColorButtons(){
 }
 function buildDesignDropdown(){
  $('fg-design').innerHTML='';
- DESIGNS.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=`${d.name} ${d.w}x${d.h}`;$('fg-design').appendChild(o)});
+ DESIGNS.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=`${d.name} ${d.w}x${d.h}`;o.style.background='#1a1a22';o.style.color='#ffffff';o.style.fontSize='18px';o.style.padding='10px';$('fg-design').appendChild(o)});
  $('fg-design').value=design.id;
 }
 buildDesignDropdown();
@@ -178,6 +183,7 @@ $('fg-design').onchange=e=>{
  loadDesignState();buildColorButtons();phaseInfo='not checked yet';draw();
 };
 buildColorButtons();
+bar.querySelectorAll('button').forEach(b=>{if(b.id!=='fg-min'){b.style.background=b.style.background||'#1a1a22';b.style.color=b.style.color||'#fff';b.style.border='1px solid #e3ac1e';b.style.fontSize='15px';b.style.padding='6px 10px';b.style.margin='2px';b.style.cursor='pointer'}});
 function canvasEl(){
  let best=null,bestArea=0;
  document.querySelectorAll('canvas').forEach(c=>{if(c===cv)return;const r=c.getBoundingClientRect();const a=r.width*r.height;if(a>bestArea&&r.width>200){bestArea=a;best=c}});
@@ -252,7 +258,21 @@ function advance(){
 }
 $('fg-done').onclick=advance;
 $('fg-back').onclick=()=>{const a=[...done];if(a.length)done.delete(a[a.length-1]);draw()};
-$('fg-hide').onclick=()=>{cv.style.display=cv.style.display==='none'?'':'none'};
+let overlayHidden=localStorage.flowerOverlayHidden==='1';
+let panelMinimized=localStorage.flowerOverlayMinimized==='1';
+function applyVisibility(){
+ cv.style.display=overlayHidden?'none':'';
+ $('fg-hide').textContent=overlayHidden?'Show overlay (H)':'Hide overlay (H)';
+ $('fg-body').style.display=panelMinimized?'none':'';
+ $('fg-min').textContent=panelMinimized?'+':'–';
+ $('fg-min').title=panelMinimized?'Expand panel':'Minimize panel';
+ localStorage.flowerOverlayHidden=overlayHidden?'1':'0';
+ localStorage.flowerOverlayMinimized=panelMinimized?'1':'0';
+}
+function toggleOverlay(){overlayHidden=!overlayHidden;applyVisibility()}
+$('fg-hide').onclick=toggleOverlay;
+$('fg-min').onclick=()=>{panelMinimized=!panelMinimized;applyVisibility()};
+applyVisibility();
 $('fg-reset').onclick=()=>{done.clear();draw()};
 $('fg-align').onclick=()=>{const u=parseUrl(location.pathname);if(u)cam=u;draw()};
 $('fg-auto').onclick=autoAlign;
@@ -260,6 +280,7 @@ $('fg-op').oninput=e=>cv.style.opacity=e.target.value/100;
 addEventListener('keydown',e=>{
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
  if(e.key.toLowerCase()==='n')advance();
+ if(e.key.toLowerCase()==='h'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleOverlay();
  const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
  if(step){if(e.shiftKey){phase.x+=step[0]/cam.zoom;phase.y+=step[1]/cam.zoom;phaseInfo='manual fine tune'}else{nudge.x+=step[0];nudge.y+=step[1]}e.preventDefault();draw()}
 });
